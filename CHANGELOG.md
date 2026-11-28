@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.14.2] — unpopped-vocab ~0.65 in fireline-synth
+
+`fireline-synth` takes `unpopped-vocab` `~0.65` (0.65.1, the newest on crates.io, read 2026-11-28). Unpopped 0.65.0's breaking change is `cfamily::unary_f32`/`_f64` only, which FireLine does not use, so this is a bump only. Verified: `cargo check --workspace` and `cargo test --workspace` pass; `cargo tree -d` shows `unpopped-vocab` once (v0.65.1). A PR baracuda, fuel and vulkane wait on.
+
 ## [0.14.1] — deps: unpopped-vocab ~0.64 in fireline-synth
 
 `fireline-synth` takes `unpopped-vocab ~0.64` (0.64.0 is published, read on crates.io 2026-11-28; the lock moves 0.63.3 -> 0.64.0). Not Breaking: `crates/unpopped-vocab/src` is byte-identical between the v0.63.3 and v0.64.0 tags of Unpopped (git diff: 0 bytes; the 0.64.0 breaking change is `Stmt::Assume` in the `unpopped` crate, which fireline does not use). check and test green, one copy of unpopped-vocab in the tree (the lane). Number allocated by pm-assist.
