@@ -2,9 +2,9 @@ ON WAKE: fetch the Synapse inbox first (mcp__synapse__fetch); do not soft-stop b
 
 # HANDOFF (fireline lane)
 
-State 2026-12-04 ~05:35Z: main 3d7ac71 = 0.15.0, published and tagged v0.15.0 (index read 05:30Z; dlpack unpublished).
+State 2026-12-04 ~17:15Z: main afdbfb8 = 0.16.0, published and tagged `v0.16.0` (dlpack unpublished).
 
-**In flight:** the unpopped-vocab 0.68 take (lock 0.68.1, all CI checks green locally), PR from `lane/fireline-1203`; [READY] to pm-assist cc pm-kernels, then stop. If no PR exists yet (`gh pr list --head lane/fireline-1203 --state all`), open it. After it merges: delete the branch, fast-forward the primary checkout.
+**In flight:** the unpopped-vocab 0.69 take (lock 0.69.1) plus the ROADMAP 0.16.0 update, PR from `lane/fireline-1204`; [READY] to pm-assist cc pm-kernels. If no PR exists (`gh pr list --head lane/fireline-1204 --state all`), open it. After it merges: delete the branch, start a fresh one, fast-forward the primary checkout.
 
 **Prose waits (mail wakes you):** a new unpopped-vocab minor needs a take; dlpack and provider unpublished per 398 A (ruled 2026-11-08: re-check USPTO record of US 2023/0025245 A1 and read any grant before first publish); classify KISS-quantisation condition OPEN; cost 6.7-0006 waits on ThinkersJournal/KISS#125 (open 2026-12-03); '245 amended claims re-read on a Patent Center/Espacenet answer or a grant. Held: drop v1/contract 4 once no provider emits them.
 
