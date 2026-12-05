@@ -13,4 +13,6 @@ State 2026-12-05: 0.18.0 published and tagged `v0.18.0` (main cb84b2f8). dlpack 
 WAIT: fireline 0.19.0 published by the PM (cargo search fireline-synth) | check: git ls-remote --heads origin main | wake: 2026-12-06T17:00:00Z
 WAIT: patent watch 30-day re-check of the three pending applications | check: git ls-remote --heads origin main | wake: 2026-12-28T17:00:00Z
 
+**Asked 12-05:** pm-kernels whether to run the owed patent-sweep row in ROADMAP (descriptions of the closest rows; not started; recommended leave unscheduled).
+
 **Rules that bit:** a vocab minor take is **BREAKING** (synth public fields name its types; pm-assist 2026-12-02); fragment FIRST (changelog.d) and `cargo update -p unpopped-vocab` in a take PR; `git branch -D` only after gh+ls-remote verify; never force-remove a worktree with uncommitted files; ack each message_id once; positive control for every absence. Repo is ThinkersJournal/fireline.
