@@ -340,7 +340,7 @@ fn names_and_widths_come_from_the_sources() {
 #[test]
 fn the_dtype_manifest_loads_and_refuses_other_documents() {
     let t = DtypeTable::from_json(DTYPES).unwrap();
-    assert_eq!(t.len(), 34); // KISS 0.24.0 (a9ad8cf): the 27 + f128 i128 u128 i256 u256 f8e3m4 f8ue4m3
+    assert_eq!(t.len(), 38); // KISS origin/main a27d5b3: the 34 of 0.24.0 + f8e4m3b15 f8ue5m3 i2 u2
     assert_eq!(t.storage_bits("f32"), Some(32));
     assert_eq!(t.storage_bits("f99"), None);
     assert_eq!(t.storage_bits("f128"), Some(128));
@@ -350,6 +350,10 @@ fn the_dtype_manifest_loads_and_refuses_other_documents() {
     assert_eq!(t.storage_bits("u256"), Some(256));
     assert_eq!(t.storage_bits("f8e3m4"), Some(8));
     assert_eq!(t.storage_bits("f8ue4m3"), Some(8));
+    assert_eq!(t.storage_bits("f8e4m3b15"), Some(8));
+    assert_eq!(t.storage_bits("f8ue5m3"), Some(8));
+    assert_eq!(t.storage_bits("i2"), Some(2));
+    assert_eq!(t.storage_bits("u2"), Some(2));
     use fireline_contract::dtypes::DtypeError;
     assert!(matches!(
         DtypeTable::from_json("{"),
