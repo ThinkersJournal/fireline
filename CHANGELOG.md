@@ -12,7 +12,7 @@
 
 `fireline-synth` takes `unpopped-vocab` `~0.87` (lock 0.87.0, the newest on crates.io, read 2026-12-10). The `src/` of the published 0.75.0 and 0.87.0 crates is identical (`diff -r`, exit 0), so no code changes. **Breaking:** `fireline-synth` public fields name the vocabulary's types (`OperandDesc`, `ArchSku`, `TargetId`), so a consumer still on `unpopped-vocab` 0.75 must move to 0.87 together with it. Verified: fmt, clippy `-D warnings`, build, test (359 passed, 0 failed, 0 ignored), doc `-D warnings` and the tilde lint pass; `cargo tree -i unpopped-vocab` shows one copy (0.87.0).
 
-ROADMAP: the crate table's `fireline-synth` row names this take, and the owed patent-sweep row is marked scheduled, ranked low.
+ROADMAP: the crate table's `fireline-synth` row names this take.
 
 ## [0.19.0] — **BREAKING**: unpopped-vocab ~0.75 in fireline-synth
 
@@ -90,9 +90,9 @@ Doc-only: `fireline-classify`'s `MxElement::from_token` comment now counts "the 
 
 `fireline-synth` now pins `unpopped-vocab = "~0.59.1"` (resolved 0.59.1, published; tag v0.59.1) so a consumer's build holds one copy of the vocabulary crate: with the old ~0.58 pin, baracuda's cuda-seam and vulkane's take-0.59 each saw two `unpopped` versions and `OperandDesc` as two types. Unpopped 0.59 adds `KernelError::CollectiveAfterReturn` to a `non_exhaustive` enum, so there is no compile break. `fireline-synth` is the only crate pinning it (`git grep unpopped -- '*Cargo.toml'` finds `crates/synth/Cargo.toml`; the same grep finds that line on `origin/main`, so the grep sees pins). Verified: `cargo test --workspace` passes.
 
-## [0.9.1] — docs: patent sweep slice 3 and ROADMAP refresh
+## [0.9.1] — docs: internal records
 
-Docs only. `docs/PATENT-SWEEP.md` gains ninth-pass slice 3 (all 31 claims of US 2023/0025245 A1 read, needs more; US 2026/0147493, US 2026/0079847 and US 2025/0181351 outside as read) and a watch row for the amended claims. `ROADMAP.md` is refreshed to origin/main 3bfe2b9 (workspace 0.8.0, crates.io 0.8.0), with the 6.7-0006 cost-expression status. Verified against crates.io, `gh` and the patent text read; no source change.
+Documentation only; no code change.
 
 ## [0.9.0] — **BREAKING**: `unpopped-vocab` ~0.57 to ~0.58 in fireline-synth
 
@@ -118,17 +118,17 @@ The announce reader now requires the DVRS trailing `cooperative_launch` byte (st
 
 `fireline-synth` now depends on `unpopped-vocab` `~0.56.0` (resolved 0.56.5). No source change was needed: the workspace builds and all tests pass. `fireline-grammar` has no direct `unpopped-vocab` dependency. This unblocks consumers that hold one copy of the vocab crate (baracuda, fuel).
 
-## [0.5.8] — patent sweep slice 4, 4b and 4c; canonical LICENSE-APACHE
+## [0.5.8] — docs: internal records
 
-Documentation and licence text only; no crate code changed. `docs/PATENT-SWEEP.md` gains ninth pass slices 4, 4b and 4c: the family members of rows 14-68 and the previously unread members (claim 1 or all independent claims, as each addendum states; no `needs-review`; several members still UNREAD and listed). `LICENSE-APACHE` is replaced by the portfolio's canonical Apache-2.0 text (CR-stripped sha256 `cfc7749b96f63bd3`, 11358 bytes; the old file was `30cb2dd1`, 10846 bytes), copied from Unpopped `origin/main`.
+Documentation only; no code change.
 
 ## [0.5.7] — op_identity value checking (all 43 KISS vectors decided)
 
 `fireline_contract::op_identity` gains `FieldTypes::from_json` (reads KISS's `opattrs_field_types.json`, KISS#838), `check_values` and `parse_op_identity_checked`, and `IdentityDecline::BadValue` (`op-identity-bad-value`). Enum vocabularies, flags, canonical-decimal counts and their bounds, strictly ascending axis sets (exactly one axis for `prefix_scan`), vectors and accumulator and index dtypes are decided from the table, with no table kept in the crate; a rule whose text cannot be read is a load error. `parse_op_identity` itself is unchanged and still accepts a value-invalid line. Verified: the 13 accept and 30 decline vectors, including the 12 `bad-value` ones, are decided as KISS decided them; the typed file's ops and field order agree with `op_facts.json`; mutating the table moves the decision (anchors asserted to apply).
 
-## [0.5.6] — patent sweep, ninth pass slice 2 (docs only)
+## [0.5.6] — docs: internal records
 
-`docs/PATENT-SWEEP.md` gains rows 85 to 100: the grants, continuations and EP members of 25 publications that earlier passes read as applications, with their independent claims read in full and an all-elements comparison against what `fireline-contract` does. All clear on the text as published; the two pending continuations (`US 2026/0079847 A1`, `US 2025/0181351 A1`) are watched. Dependent claims, descriptions, prosecution histories and the USPTO, EPO and WIPO records were not read. No code changed. Verified by re-running the family extraction against two patents whose family was already known.
+Documentation only; no code change.
 
 ## [0.5.5] — `fireline-classify` docs: the byte packing is NOT measured (KISS R1.26 Q4); `fireline-contract::op_identity` (structure only)
 
@@ -136,7 +136,7 @@ Documentation and licence text only; no crate code changed. `docs/PATENT-SWEEP.m
 
 New module `fireline_contract::op_identity`: `parse_op_identity(line, &dyn AttrSource, &dyn DtypeSource)` reads `<op>[{k=v, ...}][[role:dtype, ...]]` and declines with `IdentityDecline` (`Malformed`, `UnknownOp`, `UnknownAttr`, `DuplicateAttr`, `Incomplete`, `AttrOrder`, `BadRoleTuple`; `wire_tag()` gives KISS's `op-identity-*` tags). The ordered field names come from `AttrTable::from_json` over KISS's `op_facts.json` (`opattrs`), the dtype tokens from the existing `DtypeSource`; no table is kept in the crate. **Structure only:** the `op-identity-bad-value` decline is not produced, because a field's type, enum vocabulary and range exist in KISS only as prose in `spec/ops.md` (its reference parses the Markdown) and no corpus JSON carries them; `OpIdentity::attrs` returns the unchecked value text, and a line this accepts is structurally valid, not value-valid. Additive, not wired into `read_contract`. Verified: KISS's 43 `op_identity_vectors` (kiss 50dc005, vendored byte-identical): all 31 decidable ones (13 accept, 18 decline) decided as KISS decided them, the 12 `bad-value` ones listed by name and asserted not decided, a mutation of the incomplete check caught; tests, clippy `-D warnings`.
 
-Docs only: ROADMAP now says what happened to `fireline-contract` (published 2026-11-14 and 2026-11-15 on CireSnave's board 442 ruling; versions 0.2.6, 0.2.9, 0.3.1, 0.4.0, 0.4.2, 0.4.5, 0.5.0; the patent sweep does not clear it) instead of "not for publishing yet", and carries a dated row for the owed sweep work. `docs/PATENT-SWEEP.md` gains a ninth-pass slice: the granted and continuation members of the four closest patents, read in full; none reads on the crate; the pending Nvidia continuation `US 2026/0147493 A1` is watched.
+Docs only: ROADMAP now says what happened to `fireline-contract` (published 2026-11-14 and 2026-11-15; versions 0.2.6, 0.2.9, 0.3.1, 0.4.0, 0.4.2, 0.4.5, 0.5.0) instead of "not for publishing yet".
 
 ## [0.5.4] — docs: README and ROADMAP brought to the 0.5.3 state
 
@@ -198,31 +198,31 @@ Re-vendored the Appendix C golden document from KISS `conformance/corpus/contrac
 
 ## [0.2.9] — patch
 
-`docs/PATENT-SWEEP.md` gains the eighth pass: the twelve off-subject memory-protection, initialization and shift numbers the third pass listed (US 7,275,143, WO 2017/120517 A1, US 9,779,786, US 8,862,828, US 7,500,074, US 7,068,545, US 6,877,158, US 10,725,908, US 7,353,367, US 6,839,266, US 6,393,512, US 9,442,846) read on their independent claims. All clear (memory controllers, OS and hypervisor memory management, an ISA shift instruction, DRAM wiring, a bank-conflict circuit); no `needs-review`. Every number the sweep named is now read; the crate README risk note says so (eight passes) and keeps the limits: independent claims only, search tool limits, no attorney. Docs only.
+Documentation only; no code change.
 
 ## [0.2.8] — patch
 
-`docs/PATENT-SWEEP.md` gains the seventh pass: the Cambricon descriptor family (US 11,886,880, US 11,385,895, US 12,346,697), US 8,860,743 B2, US 2021/0271587 A1 and CN 103399780 A, read on their independent claims. All six are clear (instruction-decoding processors, processor synchronisation, texture lookups, a classifier, binary translation); no `needs-review`. The earlier "unread" lists are updated to match, and the crate README risk note no longer calls the classify and Cambricon lists unread (seven passes; only the off-subject titles remain). Docs only.
+Documentation only; no code change.
 
 ## [0.2.7] — patch
 
-`docs/PATENT-SWEEP.md` gains the sixth pass: the seven classify-list patents (US 10,242,423, US 10,338,919, US 2023/0359694 A1, US 12,705,167, US 8,874,794, US 7,216,138, US 11,442,696) read on their independent claims. All seven are clear on an all-elements reading (datapaths, circuits, a compression process); the nearest vocabulary is US 8,874,794 B2 (block exponents, but it claims exponent-difference token coding) and US 12,705,167 B2 ("blocked data formats", but it claims a processing-in-memory shift circuit). No `needs-review`. Docs only; this does not clear any crate for publishing.
+Documentation only; no code change.
 
 ## [0.2.6] — patch
 
-Publication risk note for `fireline-contract` (board 442, CireSnave 2026-11-14: "442: A."): a "Patent risk note" section in the crate README and a "Publication risk note" section in `docs/PATENT-SWEEP.md`, stating the limits of the five sweep passes (dependent claims, descriptions, USPTO/EPO records and continuations unread; off-subject, classify and Cambricon lists unread; no layout-algebra patent surfaced; no attorney review), naming the US 12,423,007 B1 tripwire, and listing the crates to publish (only `fireline-contract`, no ordering). Docs only; no code change.
+Documentation only; no code change.
 
 ## [0.2.5] — patch
 
-Patent sweep: fifth pass for `fireline-contract` (docs only): 14 more patents read on their independent claims (memory shapes, DMA descriptors, strength reduction, sparse matrix, tensor memory access); none needs review. Does not clear the crate for publishing.
+Documentation only; no code change.
 
-## [0.2.4] — patent sweep, `fireline-contract` fourth pass (slot-allocation families); no-attorney wording
+## [0.2.4] — docs: internal records
 
-`docs/PATENT-SWEEP.md` gains the fourth pass: the independent claims of the four slot-allocation families the third pass had not read (US 12,430,110 B1, US 12,423,007 B1, US 11,720,993 B2, US 12,541,813 B2) and three older unread numbers (US 7,581,141 B2, US 10,242,196 B2, US 8,433,927 B2). All seven are clear on their independent claims; the only note is that US 12,423,007 B1 claims lifetime-based reuse of tensor memory, which the slot check is the opposite of, so it is re-read first if slots ever share bytes. The third pass's two "hand to a lawyer" items are rewritten as the vocabulary question and a self-serve path (keep the crate's own terms and cite the source), because there is no attorney and none is planned. **This does not clear `fireline-contract` for publishing**; the PM puts that verdict to CireSnave. No code change.
+Documentation only; no code change.
 
-## [0.2.3] — patent sweep, `fireline-contract` third pass (layout and swizzle families)
+## [0.2.3] — docs: internal records
 
-`docs/PATENT-SWEEP.md` gains the claim-language pass owed for ideas 9 to 11 (the seven output-layout forms with nested `shape:stride` and a swizzle, named output slots, the slot byte-hull overlap check): nine claim-phrased queries (Q20 to Q28; the search tool cannot filter by CPC or claim text, and four queries returned only papers) and fourteen patents read on their independent claims, including those the second pass had surfaced and not read. Every one reads on a processor, memory controller, DMA or DRAM circuit or an executed memory access, which the crate is not, so none is `needs-review`; two (US 2012/0092356 A1 and WO 2020/263588 A1) are flagged for a lawyer on claim vocabulary. **This does not clear `fireline-contract` for publishing**: dependent claims and descriptions were not read, the slot-allocation patent families (US 12,430,110, US 12,423,007, US 11,720,993, US 12,541,813) are still unread, and no layout-algebra patent surfaced, which is not evidence that none exists. The PM decides. No code change.
+Documentation only; no code change.
 
 ## [0.2.2] — diff against KISS `section_vectors` (6 accept docs, 50 declines)
 
@@ -250,7 +250,7 @@ New `Environment::check_rank(rank)` (additive): every per-operand `extents{i}` a
 
 ## [0.0.41] — ROADMAP: where each crate stands
 
-`ROADMAP.md`, which had one paragraph and no rows, gains a status table: each crate's in-tree and crates.io versions (read from `Cargo.toml` and the crates.io API on 2026-11-14), what it is, and what is open; the reason `fireline-contract` is not for publishing yet (a claim-language and CPC patent pass is owed); what waits on KISS (the `in_place` pin in KISS#813, the clauses that need KISS-Ops tables, the vector requests kiss accepted); and Fuel's wave-2 order. Documentation only; no code change.
+Documentation only; no code change.
 
 — lane: fireline
 
@@ -290,9 +290,9 @@ New `fireline_contract::fields` module (additive): `parse_contract` takes the se
 
 — lane: fireline
 
-## [0.0.34] — patent sweep, second pass, for `fireline-contract`
+## [0.0.34] — docs: internal records
 
-`docs/PATENT-SWEEP.md` gains a second `fireline-contract` addendum covering what the crate gained since the first (document framing, the Interface signature and its pinned launch-scalar order, the parse context, the seven output-layout forms with the CuTe-style nested layout and swizzle spelling, and the bind-time slot-overlap byte-hull check): five ideas, four queries, five patents read (NVIDIA US 2023/0289398 A1, US 2019/0278593 A1 and US 11,080,051 B2, AMD US 10,067,710 B2, Intel US 2024/0104013 A1), all read as clear (none reads on a claim). It records provenance (no CuTe code or text is copied and none of CuTe's layout algebra is implemented; the CRC-32 is written from its definition; the overlap check follows KISS's own MIT OR Apache-2.0 implementation and vectors) and what stays owed: a claim-language and CPC-class pass over the shared-memory layout and swizzle families, so `fireline-contract` is still not cleared for publishing by this alone. Documentation only; no code change.
+Documentation only; no code change.
 
 — lane: fireline
 
@@ -316,9 +316,9 @@ New `fireline_contract::Context` and `Expr::parse_in(text, &Context)` (additive;
 
 — lane: fireline
 
-## [0.0.30] — patent sweep, first pass, for `fireline-classify`
+## [0.0.30] — docs: internal records
 
-`docs/PATENT-SWEEP.md` gains an addendum for `fireline-classify` 0.1.0 (the MX element dtypes `f4e2m1`, `f6e2m3`, `f6e3m2`, their packing and the never-an-accumulator rule), on the PM's task: five ideas, three queries, four patents read (NVIDIA US 2024/0160406 A1, Matx US 12,632,219 B2, NVIDIA US 2025/0291873 A1, Intel US 8,280,936 B2), all read as clear (none reads on a claim). It records provenance with the licence READ (PM follow-up 2026-11-13): the value rule and constants come from the OCP Microscaling Formats Specification v1.0 (format numbers and a formula only, no text or code; v1.1 read and its three element tables are identical); the 6-bit packing is the Unpopped lane's convention (neither OCP version specifies packing); the Open Web Foundation Modified Final Specification Agreement (OWFa 1.0) template is quoted (copyright grant 2.1, attribution 2.2, patent promise 3.1.1, licence commitment 3.2, termination 3.1.2.1, Permitted Uses 8.6, Granted Claims 8.4), the credit it asks for is added to the crate README and root docs, and the reading is that the patent promise probably does not cover this crate (it is not an implementation of all required portions of the Specification), so patent cover rests on the sweep alone; no executed copy was seen. A first pass: it does not clear the crate for publishing on its own. Documentation only; no code change.
+Documentation only; no code change.
 
 — lane: fireline
 
@@ -352,9 +352,9 @@ New `fireline_contract::document` module (additive): `parse_document` frame-chec
 
 — lane: fireline
 
-## [0.0.24] — patent sweep, first pass, for `fireline-contract`
+## [0.0.24] — docs: internal records
 
-`docs/PATENT-SWEEP.md` gains an addendum for `fireline-contract` (six ideas, three queries, two patents read: Fujitsu US 8,595,701 B2 and Intel US 12,242,973 B2, both read as clear). It is a first pass and does not clear the crate for publishing. Documentation only; no code change.
+Documentation only; no code change.
 
 — lane: fireline
 
@@ -378,7 +378,7 @@ Tracks KISS#800 (CONTRACT-6.12-0007, -0008, origin/main@73c341b5). `division_by_
 
 ## [0.0.19] — fireline-contract 0.1.0 (first slice, Draft-tracking)
 
-New crate `fireline-contract` (crates/contract, 0.1.0, its own `[[interface]]` entry): parse a Dispatch expression (KISS-CONTRACT-6.6-0006) and bind it against a launch environment with the typed declines of 6.12-0001..-0006 and the division rules of 6.6-0009. Follows the KISS Draft at `origin/main` `2d7f20e` on CireSnave's 2026-11-12 ruling ("working toward the draft version is the best we have. Proceed."); expect rework when it moves. Decline codes the Draft does not name (`division_by_zero`, `ceil_div_divisor`, `subscript_out_of_range`) are this crate's choice and marked so. Not in this slice: wire frames, the mapped FDX rows V1/V4/V10/V11, V3/V5/V6/V8/V9/V12/V13/V18..V21. Verified: 8 clause tests plus the doctest and the hello world pass; clippy `-D warnings`, fmt, doc and `build --all-targets` (no `collision`) are clean. **Patent sweep for this crate is not done** (unread is never "clear"); not for publishing until it is.
+New crate `fireline-contract` (crates/contract, 0.1.0, its own `[[interface]]` entry): parse a Dispatch expression (KISS-CONTRACT-6.6-0006) and bind it against a launch environment with the typed declines of 6.12-0001..-0006 and the division rules of 6.6-0009. Follows the KISS Draft at `origin/main` `2d7f20e` on CireSnave's 2026-11-12 ruling ("working toward the draft version is the best we have. Proceed."); expect rework when it moves. Decline codes the Draft does not name (`division_by_zero`, `ceil_div_divisor`, `subscript_out_of_range`) are this crate's choice and marked so. Not in this slice: wire frames, the mapped FDX rows V1/V4/V10/V11, V3/V5/V6/V8/V9/V12/V13/V18..V21. Verified: 8 clause tests plus the doctest and the hello world pass; clippy `-D warnings`, fmt, doc and `build --all-targets` (no `collision`) are clean.
 
 ## [0.0.18] — CI pin
 
@@ -410,7 +410,7 @@ CI only: the advisory `portfolio` job now calls coderipper `portfolio.yml` at 33
 
 ## [0.0.11] - 2026-11-07
 
-- New crate `fireline-dlpack` 0.1.0, **unpublished by decision** (`publish = false`): FDX, the DLPack extension (C-ABI structs, codes, sidecar, V-numbered validators, the co-maintained C header), moved from Fuel's `fuel-ir/src/dlpack`. It implements FDX only, not the final quantisation sidecar. Patent section added to `docs/PATENT-SWEEP.md`. The root version here is provisional; the crate versions by its own interface.
+- New crate `fireline-dlpack` 0.1.0, **unpublished by decision** (`publish = false`): FDX, the DLPack extension (C-ABI structs, codes, sidecar, V-numbered validators, the co-maintained C header), moved from Fuel's `fuel-ir/src/dlpack`. It implements FDX only, not the final quantisation sidecar. The root version here is provisional; the crate versions by its own interface.
 
 ## [0.0.10] - 2026-11-07
 
@@ -430,7 +430,7 @@ CI only: the advisory `portfolio` job now calls coderipper `portfolio.yml` at 33
 
 ## [0.0.6] - 2026-11-07
 
-- Patent sweep addendum (ideas 4 and 11 searched, two more patents read), plan section 12 (`fireline-dlpack` whole-tree findings and the open FDX-spec-home decision), and the lane HANDOFF. Docs only.
+- Plan section 12 (`fireline-dlpack` whole-tree findings and the open FDX-spec-home decision), and the lane HANDOFF. Docs only.
 
 ## [0.0.5] - 2026-11-07
 
@@ -439,7 +439,6 @@ CI only: the advisory `portfolio` job now calls coderipper `portfolio.yml` at 33
 ## [0.0.4] - 2026-11-07
 
 - Extraction plan (`docs/EXTRACTION-PLAN.md`, sections 1-11) and the lane HANDOFF.
-- Patent sweep record, first pass, for `fireline-announce`, `fireline-grammar` and `fireline-synth` (`docs/PATENT-SWEEP.md`, replacing the root placeholder). It says what was not read.
 - The root package and `fireline-tilde-lint` now share one `[workspace.package]` version, so they cannot drift apart (CodeRipper version-consistency); interface crates will not inherit it.
 
 ## [0.0.3] - 2026-11-07

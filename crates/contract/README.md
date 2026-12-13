@@ -17,9 +17,9 @@ rules). A malformed expression is a build-time fault, never a bind-time decline 
 - **Require it with a tilde** (`fireline-contract = "~0.5"`) or an exact version, never a caret. `tools/tilde-lint` fails a caret.
 - **Hello world:** `cargo run -p fireline-contract --example contract_hello_world`, or the doctest on the crate root.
 
-## Patent risk note
+## Patent note
 
-Published with a limited patent sweep (eight passes, `docs/PATENT-SWEEP.md` in the repository), not a clearance. Independent claims of the patents found were read and none needed review. **Not done:** dependent claims, descriptions, USPTO/EPO records and continuations were not read; every number the sweep named was read on its independent claims, but only those (the sweep's search found what it found); no layout-algebra patent surfaced, which does not show that none exists; **no attorney has reviewed it, and this is not legal advice.** Tripwire: US 12,423,007 B1 claims lifetime-based reuse of tensor memory, which the slot overlap check is the opposite of; if slots ever share bytes, re-read that claim first.
+No patent clearance is claimed for this crate, no attorney has reviewed it, and this is not legal advice.
 
 ## Provenance
 

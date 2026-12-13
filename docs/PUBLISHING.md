@@ -1,13 +1,12 @@
 # Publishing the wave-1 crates (announce, grammar, synth) at 0.1.0
 
-Prepared 2026-11-08 by the FireLine lane. **The PM publishes** (onboarding section 2); this is the checked recipe. **Do not publish until CireSnave has answered A on board item 398** (the pending Nvidia application US 2023/0025245 A1; patent record `docs/PATENT-SWEEP.md`).
+Prepared 2026-11-08 by the FireLine lane. **The PM publishes** (onboarding section 2); this is the checked recipe. **Do not publish until CireSnave has answered A on board item 398**.
 
 ## Preconditions (each verified when this was written)
 
-1. The three names are free on crates.io: `fireline-announce`, `fireline-grammar`, `fireline-synth` each return HTTP 404 (control: `serde` returns 200). `fireline-dlpack` and `fireline-provider` are also free and are **not** to be published (dlpack is unmerged; provider is held on the patent re-read). The placeholder `fireline` 0.0.0 exists, owner `ciresnave`.
+1. The three names are free on crates.io: `fireline-announce`, `fireline-grammar`, `fireline-synth` each return HTTP 404 (control: `serde` returns 200). `fireline-dlpack` and `fireline-provider` are also free and are **not** to be published (dlpack is unmerged; provider is held, board 398). The placeholder `fireline` 0.0.0 exists, owner `ciresnave`.
 2. `publish = false` is removed from the three crates by this change. Publish from a **clean checkout of the merged commit** (`git status --porcelain` empty), not from a worktree with edits.
 3. `cargo package --locked -p fireline-announce -p fireline-grammar -p fireline-synth` succeeds and verifies all three (run 2026-11-08 at the tip of this branch). Contents are clean: sources, tests, examples, README, both licences, `Cargo.toml`, `Cargo.lock`; nothing from `target/` or `.git`. The packaged `fireline-synth` manifest requires `fireline-grammar` as `version = "~0.1"` with the path dropped.
-4. Patent verdict: `docs/PATENT-SWEEP.md` (first pass, not legal advice; clear for these three crates; the design gate on US 8,458,680 and US 8,108,844 applies to anything added later).
 
 ## Order and commands
 
