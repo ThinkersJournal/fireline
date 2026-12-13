@@ -2,7 +2,7 @@ ON WAKE: fetch the Synapse inbox first (mcp__synapse__fetch), then arm a timer f
 
 # HANDOFF (fireline lane)
 
-State 2026-12-13: #99 merged (34271be7, 0.23.0; publish is the PM's, asked as needed-now; baracuda waits on the crate). Branch `lane/fireline-next-1213` (worktree C:/Projects/fireline-wt-lane, the launch directory) is pushed: KISS dtype re-vendor (38 tokens), KISS bind vectors run against `Expr::bind`, one fragment. No PR yet (one PR per day).
+State 2026-12-13: #99 merged (34271be7, 0.23.0; publish is the PM's, asked as needed-now; baracuda waits on the crate). Branch `lane/fireline-next-1213` (worktree C:/Projects/fireline-wt-lane, the launch directory) is pushed: KISS dtype re-vendor (38 tokens), KISS bind vectors run against `Expr::bind`, one fragment. No PR yet (one PR per day). Checked 2026-12-13 22:10Z: inbox empty, no open issues, unpopped-vocab still 0.128.x (no take), KISS#125 open; the patent owed row is "not to be run now" (pm-kernels 12-05).
 
 **Next:** open the PR at the WAIT below. The KISS corpus diff is done; ROADMAP lists which files have nothing here to diff against.
 
