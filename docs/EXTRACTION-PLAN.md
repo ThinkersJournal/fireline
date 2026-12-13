@@ -38,7 +38,7 @@ One project, one crate per interface; pre-1.0 a break moves that crate's SECOND 
 
 ## 4. How each side migrates (one coordinated breaking release, once)
 
-Each consumer's PR swaps its private copy or `^` pin for `~` FireLine requirements, deletes the retired crate, and adds the tilde check and a single-copy check (`cargo tree -d` shows one version of each FireLine crate). Order: FireLine publishes, patent sweep first (`PATENT-SWEEP.md`); Fuel and baracuda each build against the published crates; both release; the old crates stay published until both land. baracuda keeps one release re-exporting FireLine's `SeamHello` so a graph never holds two. Per the Fuel note: Fuel rewrites 37 files mechanically; baracuda's `tests/seam_pin.rs` (caret-only) is rewritten to require `~`.
+Each consumer's PR swaps its private copy or `^` pin for `~` FireLine requirements, deletes the retired crate, and adds the tilde check and a single-copy check (`cargo tree -d` shows one version of each FireLine crate). Order: FireLine publishes; Fuel and baracuda each build against the published crates; both release; the old crates stay published until both land. baracuda keeps one release re-exporting FireLine's `SeamHello` so a graph never holds two. Per the Fuel note: Fuel rewrites 37 files mechanically; baracuda's `tests/seam_pin.rs` (caret-only) is rewritten to require `~`.
 
 ## 5. Ease rule (EXPECTATIONS 6.24: hello-world first)
 Each crate ships with a runnable example that does the smallest real thing (announce: negotiate a profile between two in-process roles; grammar: round-trip one `PatternNode`; synth: a mock `Synthesizer` through `synthesize` then `take_kernel`). A crate with no such example is not released.
@@ -46,8 +46,8 @@ Each crate ships with a runnable example that does the smallest real thing (anno
 ## 6. Tests that fail on drift
 Per wave: golden bytes and offsets, negotiation matrix, grammar round trip against KISS vectors, mock-synthesizer live call, single-copy check, and "every advertised capability is allocated". Seed a mutant per check (rename a bit, reorder a field, drop a variant) and show each caught, red-first.
 
-## 7. Patent sweep
-Before any publish, `PATENT-SWEEP.md` is completed for each crate; provenance for anything vendored from KISS (generated tables, vectors) keeps its record and licence.
+## 7. Before publishing
+Provenance for anything vendored from KISS (generated tables, vectors) keeps its record and licence.
 
 ## 8. Next, and who must answer
 Task 3: skeleton workspace + tilde-lint, then wave 1 `fireline-announce`, red-first. **Needs:** Fuel + KISS (A, D), PM (B's version start, C), baracuda (answered: nothing outside `baracuda-seam` links its copy; 0 crates.io dependents; private repos outside `C:\Projects` not checked), an `[ASK]` to CireSnave only if the PM wants his ruling on B. Unmeasured: wave 2's real consumer count (Unpopped#315 is unmerged), whether `artifact` can be cut from `capset`.
@@ -126,7 +126,7 @@ Kernel-Seam Interop Profile v1 (`docs/specs/kernel-seam-interop.md`, Fuel) alrea
 2. **Is the reference CPU backend also a provider?** Ruled: Fuel's built-in CPU path stays, talking through FireLine definitions. So `fuel-cpu-backend` does not leave the workspace; a CPU `gemm` provider is added beside it.
 3. **The pilot.** Ruled as the PM's choice: the CPU `gemm` path through the definitions on ordinary CI first, then Vulkan, then AOCL.
 4. **Who owns the standards?** Ruled, verbatim: "KISS owns the standards.  FireLine implements the seam standards' format information.  KISS-ref implements the whole of KISS." So the callable and handshake definitions are KISS-Provision's; FireLine publishes the codec crates and implements the format information.
-Not measured: the size of each cut (how many Fuel types each backend uses beyond its manifest list), Metal ownership, anything needing hardware I cannot run. `fireline-contract` and `fireline-provider` still wait on KISS-Provision having a spec to implement (10.6) and, for `fireline-provider`, on the re-check of US 2023/0025245 A1 for a grant (board 398 A).
+Not measured: the size of each cut (how many Fuel types each backend uses beyond its manifest list), Metal ownership, anything needing hardware I cannot run. `fireline-contract` and `fireline-provider` still wait on KISS-Provision having a spec to implement (10.6) and, for `fireline-provider`, on the board 398 hold.
 
 ### 10.5 Fuel's answers to 10.2 (Fuel lane, `d010189e`, static reads, not built; received 2026-11-07)
 
