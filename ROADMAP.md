@@ -5,7 +5,9 @@ plan with the Fuel, baracuda, Unpopped and KISS lanes, then move the Fuel-to-pro
 
 ## Where each crate stands (2026-12-05 UTC, origin/main cb84b2f plus this take, tree 0.18.0; published versions read from crates.io that day)
 
-One crate per interface (CireSnave board 295, 395). "Diffed" means checked against a KISS corpus vector; every other test is written from the clause text and is ours. Only `kiss_section_vectors.tsv`, `kiss_op_dag_vectors.tsv`, `kiss_op_facts.json`, `kiss_dtype_manifest.json` and `kiss_op_decomposition.json` are vendored under `crates/contract/tests/data`; the announce, `contract_vectors` and `slot_overlap_vectors` cases are copied into test code from the cited KISS commit, not loaded from a vendored file.
+One crate per interface (CireSnave board 295, 395). "Diffed" means checked against a KISS corpus vector; every other test is written from the clause text and is ours. Only `kiss_section_vectors.tsv`, `kiss_op_dag_vectors.tsv`, `kiss_op_facts.json`, `kiss_dtype_manifest.json`, `kiss_op_decomposition.json` and `kiss_bind_vectors.json` are vendored under `crates/contract/tests/data`; the announce, `contract_vectors` and `slot_overlap_vectors` cases are copied into test code from the cited KISS commit, not loaded from a vendored file.
+
+Corpus files checked at KISS `a27d5b3` with nothing here to diff them against: `grammar_vectors.json` (the region wire form; `fireline-grammar` has types, no region codec), `opattrs_vectors.json` and `opattrs_value_vectors.json` (the KISS-Ops 6.19 schema encoding; our `OpAttrs::to_canonical_bytes` is a different carrier, its divergence pinned by `kiss_ops_619_divergence.rs`), `packed_reduction_vectors.json`, `atomic_add_band_vectors.json` and the `ops-*.json` files (kernel execution), `structure_key_derivation_vectors.json` (no deriver here).
 
 | Crate | In tree | On crates.io | What it is | Open |
 |---|---|---|---|---|

@@ -2,9 +2,9 @@ ON WAKE: fetch the Synapse inbox first (mcp__synapse__fetch); do not soft-stop b
 
 # HANDOFF (fireline lane)
 
-State 2026-12-13: #99 merged (34271be7, 0.23.0; publish is the PM's, asked as needed-now; baracuda waits on the crate). Branch `lane/fireline-next-1213` (worktree C:/Projects/fireline-wt-lane, the launch directory) is pushed with the KISS dtype re-vendor (38 tokens) and its fragment, no PR yet (one PR per day).
+State 2026-12-13: #99 merged (34271be7, 0.23.0; publish is the PM's, asked as needed-now; baracuda waits on the crate). Branch `lane/fireline-next-1213` (worktree C:/Projects/fireline-wt-lane, the launch directory) is pushed: KISS dtype re-vendor (38 tokens), KISS bind vectors run against `Expr::bind`, one fragment. No PR yet (one PR per day).
 
-**Next, unblocked:** diff the unused KISS corpus files against our readers, `conformance/corpus/bind_vectors.json` (contract bind-time evaluator) first, then `grammar_vectors.json` (fireline-grammar); then see which of opattrs_value_vectors, opattrs_vectors, packed_reduction_vectors, atomic_add_band_vectors, structure_key_derivation_vectors apply. Commit on this branch.
+**Next:** open the PR at the WAIT below. The KISS corpus diff is done; ROADMAP lists which files have nothing here to diff against.
 
 **Prose waits (mail wakes you):** a new unpopped-vocab minor needs a take; dlpack and provider stay unpublished per board 398 A (private notes say what to re-check before a first publish); classify KISS-quantisation condition OPEN; cost 6.7-0006 waits on ThinkersJournal/KISS#125 (open 12-13). Held: drop v1/contract 4 once no provider emits them.
 
