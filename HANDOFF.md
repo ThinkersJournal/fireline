@@ -1,4 +1,4 @@
-ON WAKE: fetch the Synapse inbox first (mcp__synapse__fetch); do not soft-stop before the first item is committed or a blocker is named.
+ON WAKE: fetch the Synapse inbox first (mcp__synapse__fetch), then arm a timer for every WAIT (lane-restart waits); do not soft-stop before the first item is committed or a blocker is named.
 
 # HANDOFF (fireline lane)
 
