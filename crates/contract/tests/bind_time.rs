@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! One test per KISS-Contract clause of §6.12 (-0001..-0006) and §6.6-0009, written from the Draft's text (KISS `origin/main` `2d7f20e`).
 //! The cases mirror the shapes in KISS `conformance/tests/contract_bind_time.rs` (same owner, `MIT OR Apache-2.0`), which stays the source
-//! of truth; a KISS vector file is not consumed here because the Draft publishes none for these clauses.
+//! of truth. KISS's `bind_vectors.json` is run by `src/bind_vectors_tests.rs`.
 
 use fireline_contract::{BindDecline, Environment, Expr, ParseError};
 
