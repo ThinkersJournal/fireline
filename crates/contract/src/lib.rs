@@ -24,6 +24,8 @@
 //! # Ok::<(), fireline_contract::ParseError>(())
 //! ```
 
+#[cfg(test)]
+mod bind_vectors_tests;
 pub mod consistency;
 pub mod document;
 pub mod dtypes;
