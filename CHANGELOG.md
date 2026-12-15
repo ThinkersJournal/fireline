@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.25.1] — docs: ROADMAP header and versions refreshed; vendored KISS corpus re-checked
+
+`ROADMAP.md`'s crate table now reads tree 0.25.0 at origin/main 26cd7b5 and crates.io 0.24.0 (dlpack unpublished). The vendored `kiss_op_facts.json`, `kiss_op_decomposition.json` and `kiss_op_identity_vectors.json` were re-diffed (line endings normalised) against KISS origin/main fe8cfed `conformance/corpus/` and are identical; a control diff of two different corpus files reported a difference.
+
 ## [0.25.0] — **BREAKING**: `fireline-synth` requires `unpopped-vocab` ~0.139.0
 
 `fireline-synth`'s `unpopped-vocab` requirement moves from `~0.131.0` to `~0.139.0`, and `Cargo.lock` follows (0.131.0 to 0.139.0). Its public fields name vocabulary types, so a consumer must repin to 0.139 to keep one copy of the vocabulary (baracuda's `TargetId`/`ArchSku` mismatched against the old pin). Verified: `cargo test --workspace` passes on 0.139.0 with no source changes.
