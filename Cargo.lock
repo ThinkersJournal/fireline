@@ -234,9 +234,9 @@ checksum = "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563"
 
 [[package]]
 name = "unpopped-vocab"
-version = "0.131.0"
+version = "0.139.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fa9aa671c4112855b12bdd5cd5990a6f5feaf7606e97ad2da6f72dc2bef4d56f"
+checksum = "34d599e7f71c3372b62ef2f3ba6177f2b68fde280ff6da34361d1b669f33b593"
 dependencies = [
  "float8",
  "half",
