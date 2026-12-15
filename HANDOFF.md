@@ -2,7 +2,7 @@ ON WAKE: fetch the Synapse inbox first (mcp__synapse__fetch), then arm a timer f
 
 # HANDOFF (fireline lane)
 
-State 2026-12-14: 0.23.0 is on crates.io. PR #100 (`unpopped-vocab` ~0.131.0 BREAKING, KISS dtype re-vendor, bind vectors; branch `lane/fireline-next-1213`, worktree C:/Projects/fireline-wt-lane, the launch directory) is READY with pm-assist. No unblocked ROADMAP row.
+State 2026-12-15: main 2ca041d4, tree 0.25.1 (0.25.0 took unpopped-vocab ~0.139.0, BREAKING); crates.io has 0.24.0, the PM publishes 0.25.x (baracuda waits on it). Worktree C:/Projects/fireline-wt-lane, the launch directory. No open issues or PRs. pm-kernels audit 2026-12-15 done: vendored KISS op_facts/op_decomposition/op_identity_vectors identical to KISS fe8cfed.
 
 **Next:** after #100 merges, delete the branch and start a fresh one.
 
