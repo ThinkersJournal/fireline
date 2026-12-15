@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.25.0] — **BREAKING**: `fireline-synth` requires `unpopped-vocab` ~0.139.0
+
+`fireline-synth`'s `unpopped-vocab` requirement moves from `~0.131.0` to `~0.139.0`, and `Cargo.lock` follows (0.131.0 to 0.139.0). Its public fields name vocabulary types, so a consumer must repin to 0.139 to keep one copy of the vocabulary (baracuda's `TargetId`/`ArchSku` mismatched against the old pin). Verified: `cargo test --workspace` passes on 0.139.0 with no source changes.
+
 ## [0.24.0] — **BREAKING**: `fireline-synth` requires `unpopped-vocab` ~0.131.0; KISS corpus re-vendored
 
 `fireline-synth` now requires `unpopped-vocab` ~0.131.0 (was ~0.128.1). Its public fields name the vocabulary's types, so consumers must repin to the same minor. No source change was needed; `cargo test --workspace` and clippy with `-D warnings` pass.
