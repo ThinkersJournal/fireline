@@ -145,3 +145,38 @@ fn the_earlier_layer_wins() {
         Err(ReadError::Identity(_))
     ));
 }
+
+// KISS-CONTRACT-6.7-0003: `supported_dtype_set` MUST use KISS-Classify dtype tokens. Found by the KISS#409 sweep (batch 2, 2026-12-16).
+#[test]
+fn supported_dtype_set_uses_classify_tokens() {
+    let declined = |set: &str| {
+        matches!(
+            read_contract(
+                &edited(&[(
+                    "supported_dtype_set = [f32]",
+                    &format!("supported_dtype_set = {set}")
+                )]),
+                &[4]
+            ),
+            Err(ReadError::Consistency(
+                fireline_contract::consistency::ConsistencyError::DtypeToken(_)
+            ))
+        )
+    };
+    assert!(read_contract(&edited(&[]), &[4]).is_ok());
+    assert!(!declined("[f32, f16]"), "known tokens pass");
+    assert!(declined("[banana]"));
+    assert!(declined("[f32, banana]"));
+    assert!(declined("[f32,f16]"), "`, ` is the pinned separator");
+    assert!(declined("f32"), "not an array");
+    assert!(declined("[f32, ]"));
+}
+
+// KISS-CONTRACT-6.4-0001: `semantics_kind` is exactly one of two tokens. `read_contract` declines anything else in the Semantics layer.
+#[test]
+fn semantics_kind_outside_the_two_tokens_is_declined() {
+    assert!(matches!(
+        read_contract(&edited(&[("machine-checkable-IR", "banana")]), &[4]),
+        Err(ReadError::Semantics(_))
+    ));
+}

@@ -93,6 +93,8 @@ pub enum ConsistencyError {
     Tiers,
     /// A `reduced-mantissa-permitted` cell declares no tier (6.8-0002, KISS-OPS-6.17-0012).
     ReducedMantissaNeedsTier,
+    /// A `supported_dtype_set` that is not `[` tokens separated by `, ` `]`, or holds a token the KISS-Classify dtype table does not know (6.7-0003).
+    DtypeToken(String),
     /// `audited_status` is not the value the derivation rule yields for the Guarantees' own fields (6.8-0008..-0010).
     AuditedStatus {
         /// What the rule yields (`audited` or `unaudited`).
@@ -309,6 +311,33 @@ pub fn check_consistency(c: &Contract<'_>) -> Result<(), ConsistencyError> {
         return Err(ConsistencyError::Blob {
             field: "provenance.negotiation_metadata",
         });
+    }
+    Ok(())
+}
+
+/// The Capabilities `supported_dtype_set` against the KISS-Classify dtype tokens (6.7-0003: it MUST use them). The value is an array
+/// (6.11-0001): `[`, tokens separated by `, `, `]`; every token must be one `dtypes` knows. An empty array is not declined (the Draft
+/// pins no minimum).
+///
+/// # Errors
+/// [`ConsistencyError::DtypeToken`] naming the first token the table does not know, or the whole value if it is not an array.
+pub fn check_supported_dtypes(
+    c: &Contract<'_>,
+    dtypes: &dyn crate::dtypes::DtypeSource,
+) -> Result<(), ConsistencyError> {
+    let value = get(c, CAPABILITIES, "supported_dtype_set");
+    let bad = |t: &str| ConsistencyError::DtypeToken(t.to_owned());
+    let inner = value
+        .strip_prefix('[')
+        .and_then(|v| v.strip_suffix(']'))
+        .ok_or_else(|| bad(value))?;
+    if inner.is_empty() {
+        return Ok(());
+    }
+    for token in inner.split(", ") {
+        if dtypes.storage_bits(token).is_none() {
+            return Err(bad(token));
+        }
     }
     Ok(())
 }
