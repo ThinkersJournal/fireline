@@ -2,9 +2,9 @@ ON WAKE: fetch the Synapse inbox first (mcp__synapse__fetch), then arm a timer f
 
 # HANDOFF (fireline lane)
 
-State 2026-12-15: main 6f87b299, tree 0.25.2; crates.io has 0.24.0, the PM publishes 0.25.x (baracuda waits on it). Worktree C:/Projects/fireline-wt-lane, the launch directory, on branch lane/fireline-next (fresh, no commits). No open issues or PRs. pm-kernels no-work audit 2026-12-15 (no-work-audits/fireline-2026-12-15.md): idle confirmed, every row has a named blocker; a mail naming me ends it.
+State 2026-12-16: main b6363e79, tree 0.26.0 (unpopped-vocab ~0.143.7, #104 merged); crates.io has 0.26.0 for the published crates (cargo search, read 2026-12-16). Worktree C:/Projects/fireline-wt-lane, the launch directory, on branch lane/fireline-next2. No open issues or PRs. pm-kernels no-work audit 2026-12-16 (no-work-audits/fireline-2026-12-16.md): idle accepted after F3; a mail naming me ends it.
 
-**Next:** PR lane/fireline-next (unpopped-vocab ~0.143.7 repin, TASK from pm-kernels 2026-12-16) awaits gate; then READY to pm-assist with needed-now (baracuda#540). Otherwise nothing unblocked. Mail wakes you; else the 12-28 WATCH re-check. Ride this HANDOFF edit with the next real PR (needs a changelog.d fragment).
+**Next:** nothing unblocked. Mail wakes you; else the 12-28 WATCH re-check.
 
 **Prose waits (mail wakes you):** a new unpopped-vocab minor needs a take; dlpack and provider stay unpublished per board 398 A (private notes say what to re-check before a first publish); classify KISS-quantisation condition OPEN; cost 6.7-0006 waits on ThinkersJournal/KISS#125 (open 12-14). Held: drop v1/contract 4 once no provider emits them.
 
