@@ -278,3 +278,25 @@ fn the_header_line_is_not_repaired() {
         );
     }
 }
+
+// KISS-CONTRACT-6.11-0001: every decimal in the header (`contract_version`, `len=<N>`) is canonical: a leading zero is a typed
+// decline, never read as its value. Found by KISS#409 sweep phase 0 (2026-12-16).
+#[test]
+fn a_non_canonical_header_decimal_is_declined() {
+    let body = sections_body(&SECTION_NAMES);
+    let good = String::from_utf8(framed(4, &body)).unwrap();
+    assert!(parse_document(good.as_bytes(), &[4]).is_ok());
+    let len = format!("len={}", body.len());
+    for bad in [
+        good.replacen("4 len", "04 len", 1),
+        good.replacen(&len, &format!("len=0{}", body.len()), 1),
+        good.replacen(&len, &format!("len=00{}", body.len()), 1),
+    ] {
+        assert_eq!(
+            parse_document(bad.as_bytes(), &[4]),
+            Err(DocumentError::MalformedHeader),
+            "{}",
+            bad.lines().next().unwrap_or("")
+        );
+    }
+}

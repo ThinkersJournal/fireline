@@ -151,7 +151,8 @@ pub fn crc32(bytes: &[u8]) -> u32 {
 }
 
 fn decimal(s: &[u8]) -> Option<u64> {
-    if s.is_empty() || !s.iter().all(u8::is_ascii_digit) {
+    // Canonical decimal (6.11-0001): `0`, or a digit 1-9 then digits; no leading zero, no sign.
+    if s.is_empty() || !s.iter().all(u8::is_ascii_digit) || (s.len() > 1 && s[0] == b'0') {
         return None;
     }
     // A digit string too large for u64 saturates: it is a value no reader supports and no body can have.
