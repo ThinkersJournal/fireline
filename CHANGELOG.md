@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.26.1] — docs: ROADMAP and HANDOFF refreshed to tree 0.26.0
+
+ROADMAP header and crate table now read origin/main b6363e7, tree 0.26.0, `fireline-synth` requiring `unpopped-vocab` ~0.143.7; crates.io versions re-read with `cargo search` on 2026-12-16 (announce and synth show 0.26.0). HANDOFF no longer says a PR awaits the gate.
+
 ## [0.26.0] — **BREAKING**: `unpopped-vocab` ~0.143.7 in `fireline-synth`
 
 `fireline-synth` now depends on `unpopped-vocab` `~0.143.7` (was `~0.139.0`), so its public fields name 0.143 vocabulary types and a consumer on `unpopped` 0.143 builds one copy of the crate. `fireline-grammar` has no vocab dependency and is unchanged. Verified at 0.143.7 from crates.io: `cargo check`, `cargo test --workspace` and `cargo clippy --workspace --all-targets -D warnings` all pass with no source changes; no 0.143 form needed a spelling decline.
