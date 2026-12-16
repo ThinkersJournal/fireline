@@ -152,7 +152,10 @@ fn supported_dtype_set_uses_classify_tokens() {
     let declined = |set: &str| {
         matches!(
             read_contract(
-                &edited(&[("supported_dtype_set = [f32]", &format!("supported_dtype_set = {set}"))]),
+                &edited(&[(
+                    "supported_dtype_set = [f32]",
+                    &format!("supported_dtype_set = {set}")
+                )]),
                 &[4]
             ),
             Err(ReadError::Consistency(
@@ -173,10 +176,7 @@ fn supported_dtype_set_uses_classify_tokens() {
 #[test]
 fn semantics_kind_outside_the_two_tokens_is_declined() {
     assert!(matches!(
-        read_contract(
-            &edited(&[("machine-checkable-IR", "banana")]),
-            &[4]
-        ),
+        read_contract(&edited(&[("machine-checkable-IR", "banana")]), &[4]),
         Err(ReadError::Semantics(_))
     ));
 }
