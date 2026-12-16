@@ -1,3 +1,0 @@
-kind: fireline-contract: `supported_dtype_set` checked against Classify dtype tokens (6.7-0003)
----
-`read_contract` now declines a Capabilities `supported_dtype_set` that is not an array of KISS-Classify dtype tokens separated by `, ` (`[banana]` was accepted), as `ReadError::Consistency(ConsistencyError::DtypeToken)`; the check is the new `consistency::check_supported_dtypes`. `ConsistencyError` gains the variant (it is `non_exhaustive`). Found by the KISS#409 sweep batch 2; a test pins that `semantics_kind` outside the two tokens is declined by `read_contract`. The empty-tier reading of 6.8-0002 is left as it was, pending KISS#889.

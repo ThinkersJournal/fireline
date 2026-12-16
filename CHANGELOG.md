@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.26.3] — fireline-contract: `supported_dtype_set` checked against Classify dtype tokens (6.7-0003)
+
+`read_contract` now declines a Capabilities `supported_dtype_set` that is not an array of KISS-Classify dtype tokens separated by `, ` (`[banana]` was accepted), as `ReadError::Consistency(ConsistencyError::DtypeToken)`; the check is the new `consistency::check_supported_dtypes`. `ConsistencyError` gains the variant (it is `non_exhaustive`). Found by the KISS#409 sweep batch 2; a test pins that `semantics_kind` outside the two tokens is declined by `read_contract`. The empty-tier reading of 6.8-0002 is left as it was, pending KISS#889.
+
 ## [0.26.2] — fireline-contract: header decimals are canonical (6.11-0001)
 
 `parse_document` now declines a `len=<N>` or `contract_version` written with a leading zero (`len=0157`, `04`) as `MalformedHeader`; before, it read them as their value. KISS-CONTRACT-6.11-0001 binds the header's decimals to the canonical form and requires a typed decline for any other spelling. Found by the KISS#409 sweep (phase 0) and confirmed by running the inputs; new test `a_non_canonical_header_decimal_is_declined`.
