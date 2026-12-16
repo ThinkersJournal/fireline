@@ -17,7 +17,7 @@
 use core::fmt;
 
 use crate::Context;
-use crate::consistency::{ConsistencyError, check_consistency};
+use crate::consistency::{ConsistencyError, check_consistency, check_supported_dtypes};
 use crate::document::{Document, DocumentError, parse_document};
 use crate::dtypes::DtypeSource;
 use crate::fields::{Contract, FieldError, parse_contract};
@@ -104,6 +104,7 @@ pub fn read_contract<'a>(
     check_identity(&contract)?;
     let op_dag = check_semantics(&contract, ops, dtypes)?;
     check_consistency(&contract)?;
+    check_supported_dtypes(&contract, dtypes)?;
     let values = interface_values(&contract)?;
     check_launch_scalars(&contract)?;
     let signature = Signature::parse(contract.get(2, "positional_signature").unwrap_or_default())?;
