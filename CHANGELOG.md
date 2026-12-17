@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.26.4] — CI
+
+The `deny` job runs cargo-deny from the checksummed release binary of CodeRipper's composite action (cargo-deny 0.20.2, SHA-256 checked, no Docker Hub pull, which throttles) instead of the EmbarkStudios Docker image. The job name, the checks and `deny.toml` are unchanged.
+
+— lane: coderipper
+
 ## [0.26.3] — fireline-contract: `supported_dtype_set` checked against Classify dtype tokens (6.7-0003)
 
 `read_contract` now declines a Capabilities `supported_dtype_set` that is not an array of KISS-Classify dtype tokens separated by `, ` (`[banana]` was accepted), as `ReadError::Consistency(ConsistencyError::DtypeToken)`; the check is the new `consistency::check_supported_dtypes`. `ConsistencyError` gains the variant (it is `non_exhaustive`). Found by the KISS#409 sweep batch 2; a test pins that `semantics_kind` outside the two tokens is declined by `read_contract`. The empty-tier reading of 6.8-0002 is left as it was, pending KISS#889.
