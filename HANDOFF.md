@@ -2,7 +2,7 @@ ON WAKE: fetch the Synapse inbox first (mcp__synapse__fetch), then arm a timer f
 
 # HANDOFF (fireline lane)
 
-State 2026-12-17: main bb778641 (0.26.6). #110 merged (ResidueCategory, KISS-CONSUME-6.3-0004); branch lane/fireline-next6 (fresh), worktree C:/Projects/fireline-wt-lane. Consume rows: 18 sorted, 0 runnable now, 2 (6.3-0004 done in #110, 6.3-0008 HELD), 16 need a Consume implementation (fireline-provider, board 398 A).
+State 2026-12-17: PR #111 OPEN (board 677 886 a, constant overflow = build-time fault; [READY] sent to pm-assist). TODO on it: when KISS edits for 887/889/893/895 land, read them and rerun the reader pilot (pm-kernels TASK); vendored vector min_over_minus_one diverges until KISS edits it. Then: main bb778641 (0.26.6). #110 merged (ResidueCategory, KISS-CONSUME-6.3-0004); branch lane/fireline-next6 (fresh), worktree C:/Projects/fireline-wt-lane. Consume rows: 18 sorted, 0 runnable now, 2 (6.3-0004 done in #110, 6.3-0008 HELD), 16 need a Consume implementation (fireline-provider, board 398 A).
 
 **Next:** 6.3-0008 and any lift_residue wire field: NOTHING before CireSnave answers board 684 (KISS proposal then pm). Other HELD: 6.8-0002 (KISS#889), 6.4-0011 (KISS#891), 6.6-0006 (KISS#892), retirement floor (KISS#893). KISS#409 sweep: a new batch is a mail.
 
