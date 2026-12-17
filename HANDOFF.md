@@ -17,4 +17,6 @@ WAIT: private records watch 30-day re-check (C:/Projects/patent-records/fireline
 
 **Rules that bit:** a vocab minor take is **BREAKING** (synth public fields name its types; pm-assist 2026-12-02); fragment FIRST (changelog.d) and `cargo update -p unpopped-vocab` in a take PR; `git branch -D` only after gh+ls-remote verify; never force-remove a worktree with uncommitted files; ack each message_id once; positive control for every absence. Repo is ThinkersJournal/fireline.
 
+**Held (pm-kernels NOTICE 677-wire-fields):** when KISS's PR adding two optional trailing fields (`accumulation_k` in Guarantees, `output_extents` in Interface) is on main and kiss mails you: re-vendor; reader parses both; typed decline on a missing accumulator-keyed cell and on a count or arity mismatch; a test red without each. Mail wakes you.
+
 WAIT: KISS edits for 887/889/893/895 (pm-kernels TASK, reader pilot rerun) | check: gh issue view 887 --repo ThinkersJournal/KISS --json state | wake: 2026-12-19T17:00:00Z
