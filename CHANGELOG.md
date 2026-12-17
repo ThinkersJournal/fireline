@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.27.0] — **BREAKING**: a constant that overflows is a build-time fault (KISS#886 a)
+
+CireSnave 2026-12-17 (board 677, 886 a): an expression subtree that names no symbol and overflows (`+ - *` out of the signed 64-bit range, or `i64::MIN / -1`, including a `ceil_div` divisor such as `ceil_div(1, 9223372036854775807 + 1)`) is now refused at parse time with the new `ParseError::ConstantOverflow` (code `build_time`), like a constant zero divisor, instead of declining `affine_overflow` at bind time. An overflow that needs a symbol still declines `affine_overflow` at bind time. `ParseError` gains a variant (BREAKING for an exhaustive match); the divisor check and the overflow check are now one build-time fold (`fold_constants`). Tests: new `constant_overflow_is_build_time`, red without the change (the mutation that returns the unchecked value fails it; the other bind_time tests stay green); `affine_overflow_declines` and `evaluation_order_names_the_first_failing_step` now use a symbol operand. The vendored KISS vector `min_over_minus_one` (a symbol-free `i64::MIN / -1`, still `affine_overflow` in KISS) is the one expected divergence, pinned in `bind_vectors_tests.rs`, until KISS edits it. Verified with `cargo test -p fireline-contract --locked`.
+
 ## [0.26.6] — `fireline-contract::residue::ResidueCategory`, the two-token residue-bearing category set (KISS-CONSUME-6.3-0004)
 
 Added `residue::ResidueCategory` (`unrecognized-but-expressible`, `inexpressible-residue`) with a byte-exact `parse` that declines `not-a-kernel`, `wrong-op-class`, near-misses and anything else. A value type only: KISS-Contract defines no `lift_residue` field line or encoding yet, so the entry triple (6.3-0008) is held until KISS proposes one. The other 16 of KISS-Consume's 18 owed behavioural-test clauses need a Consume implementation (board 398 A). Verified by `tests/residue_category.rs`, written first and red before the module existed.
