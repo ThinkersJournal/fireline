@@ -40,6 +40,7 @@ pub mod op_facts;
 pub mod op_identity;
 pub mod op_resolve;
 pub mod read;
+pub mod residue;
 pub mod values;
 
 use std::collections::{BTreeMap, BTreeSet};

@@ -1,0 +1,3 @@
+kind: `fireline-contract::residue::ResidueCategory`, the two-token residue-bearing category set (KISS-CONSUME-6.3-0004)
+---
+Added `residue::ResidueCategory` (`unrecognized-but-expressible`, `inexpressible-residue`) with a byte-exact `parse` that declines `not-a-kernel`, `wrong-op-class`, near-misses and anything else. A value type only: KISS-Contract defines no `lift_residue` field line or encoding yet, so the entry triple (6.3-0008) is held until KISS proposes one. The other 16 of KISS-Consume's 18 owed behavioural-test clauses need a Consume implementation (board 398 A). Verified by `tests/residue_category.rs`, written first and red before the module existed.
