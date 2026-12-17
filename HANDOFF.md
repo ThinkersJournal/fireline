@@ -2,7 +2,7 @@ ON WAKE: fetch the Synapse inbox first (mcp__synapse__fetch), then arm a timer f
 
 # HANDOFF (fireline lane)
 
-State 2026-12-17: PR #111 OPEN (board 677 886 a, constant overflow = build-time fault; [READY] sent to pm-assist). TODO on it: when KISS edits for 887/889/893/895 land, read them and rerun the reader pilot (pm-kernels TASK); vendored vector min_over_minus_one diverges until KISS edits it. Then: main bb778641 (0.26.6). #110 merged (ResidueCategory, KISS-CONSUME-6.3-0004); branch lane/fireline-next6 (fresh), worktree C:/Projects/fireline-wt-lane. Consume rows: 18 sorted, 0 runnable now, 2 (6.3-0004 done in #110, 6.3-0008 HELD), 16 need a Consume implementation (fireline-provider, board 398 A).
+State 2026-12-17: main f7f27e1b (0.27.0). #111 merged (board 677 886 a, constant overflow = build-time fault, ParseError::ConstantOverflow); branch lane/fireline-next7 (fresh), worktree C:/Projects/fireline-wt-lane. TASK held from pm-kernels: when KISS edits for 887/889/893/895 land (all four issues still OPEN 12-17), read them and rerun the reader pilot against them; PR-READY to pm-assist cc pm-kernels. Vendored vector min_over_minus_one diverges until KISS edits it (pinned in bind_vectors_tests.rs). Earlier: main bb778641 (0.26.6). #110 merged (ResidueCategory, KISS-CONSUME-6.3-0004); branch lane/fireline-next6 (fresh), worktree C:/Projects/fireline-wt-lane. Consume rows: 18 sorted, 0 runnable now, 2 (6.3-0004 done in #110, 6.3-0008 HELD), 16 need a Consume implementation (fireline-provider, board 398 A).
 
 **Next:** 6.3-0008 and any lift_residue wire field: NOTHING before CireSnave answers board 684 (KISS proposal then pm). Other HELD: 6.8-0002 (KISS#889), 6.4-0011 (KISS#891), 6.6-0006 (KISS#892), retirement floor (KISS#893). KISS#409 sweep: a new batch is a mail.
 
@@ -16,3 +16,5 @@ WAIT: board 684 lift_residue wire shape (CireSnave) | check: mcp__synapse__fetch
 WAIT: private records watch 30-day re-check (C:/Projects/patent-records/fireline/WATCH.md) | check: git ls-remote --heads origin main | wake: 2026-12-28T17:00:00Z
 
 **Rules that bit:** a vocab minor take is **BREAKING** (synth public fields name its types; pm-assist 2026-12-02); fragment FIRST (changelog.d) and `cargo update -p unpopped-vocab` in a take PR; `git branch -D` only after gh+ls-remote verify; never force-remove a worktree with uncommitted files; ack each message_id once; positive control for every absence. Repo is ThinkersJournal/fireline.
+
+WAIT: KISS edits for 887/889/893/895 (pm-kernels TASK, reader pilot rerun) | check: gh issue view 887 --repo ThinkersJournal/KISS --json state | wake: 2026-12-19T17:00:00Z
