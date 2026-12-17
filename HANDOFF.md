@@ -11,7 +11,7 @@ State 2026-12-17: main f7f27e1b (0.27.0). #111 merged (board 677 886 a, constant
 **Private records** (never copy numbers or readings into this repo, a PR, commit or comment; board 635 A): C:/Projects/patent-records/fireline/, start at WATCH.md.
 
 
-WAIT: board 684 lift_residue wire shape (CireSnave) | check: mcp__synapse__fetch for a pm-kernels mail | wake: 2026-12-19T17:00:00Z
+WAIT: kiss PR for 677 wire fields, 887 and 684 on main (kiss mails) | check: mcp__synapse__fetch for a kiss or pm-kernels mail | wake: 2026-12-19T17:00:00Z
 
 WAIT: private records watch 30-day re-check (C:/Projects/patent-records/fireline/WATCH.md) | check: git ls-remote --heads origin main | wake: 2026-12-28T17:00:00Z
 
@@ -20,5 +20,7 @@ WAIT: private records watch 30-day re-check (C:/Projects/patent-records/fireline
 **Held (pm-kernels NOTICE 677-wire-fields):** when KISS's PR adding two optional trailing fields (`accumulation_k` in Guarantees, `output_extents` in Interface) is on main and kiss mails you: re-vendor; reader parses both; typed decline on a missing accumulator-keyed cell and on a count or arity mismatch; a test red without each. Mail wakes you.
 
 **Also held (pm-kernels NOTICE 887-revision_base-array), same update:** `revision_base` becomes an array [kiss_ops_spec_version, recipe_grammar_version, kiss_ref_semver, generator_commit], each a non-empty string without comma or LF; golden Provenance line becomes [r0, r0, r0, r0]. Reader fails on wrong count, empty element, comma or LF; a test red without each.
+
+**Also held (pm-kernels NOTICE lift-residue-wire-ruled; CireSnave board 684 "1"; board 684 no longer a blocker):** a lifted region is an ascending list of 32-bit node numbers after a one-sentence node-order pin; the semantics field gains a fourth member (Breaking for readers counting semantics fields; update to four). When kiss tells you its PR is on main: re-vendor, do 6.3-0008 and the lift-residue leg, vector-driven test red without each.
 
 WAIT: KISS edits for 887/889/893/895 (pm-kernels TASK, reader pilot rerun) | check: gh issue view 887 --repo ThinkersJournal/KISS --json state | wake: 2026-12-19T17:00:00Z
