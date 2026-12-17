@@ -2,14 +2,16 @@ ON WAKE: fetch the Synapse inbox first (mcp__synapse__fetch), then arm a timer f
 
 # HANDOFF (fireline lane)
 
-State 2026-12-16: main 37ec62c5, tree 0.26.3 (#106 header decimals canonical 6.11-0001, #107 supported_dtype_set Classify tokens 6.7-0003 merged; crates.io carries 0.26.0 only, read 2026-12-16). Worktree C:/Projects/fireline-wt-lane (launch dir) on branch lane/fireline-next5, clean but for untracked supertool. No open PRs. pm-kernels no-work audit 2026-12-16: idle accepted after F3; a mail naming me ends it.
+State 2026-12-17: main 3377f3d5 (0.26.5). PR #110 open (ResidueCategory, KISS-CONSUME-6.3-0004; branch lane/fireline-next5, worktree C:/Projects/fireline-wt-lane). [READY] sent to pm-assist cc pm-kernels. Consume rows: 18 sorted, 0 runnable now, 2 (6.3-0004 done in #110, 6.3-0008 HELD), 16 need a Consume implementation (fireline-provider, board 398 A).
 
-**Next:** nothing unblocked. KISS#409 falsification sweep (kiss lane breaks Contract clauses against fireline-contract; batches 1-3 done, KISS#885-887,889,890-893 filed): a new batch is a mail. HELD, do not start: 6.8-0002 empty-tier reading (wait KISS#889 ruling: today a tier entry with no max_ulp/max_relative/max_absolute counts as a tier for audited_status and reduced-mantissa); 6.4-0011 output-shape evaluator (wait KISS#891); 6.6-0006 leading zeros/whitespace (KISS#892); retirement floor (KISS#893). Mail wakes you; else the 12-28 WATCH re-check.
+**Next:** after #110 merges, delete branch + start a fresh one. 6.3-0008 and any lift_residue wire field: NOTHING before CireSnave answers board 684 (KISS proposal then pm). Other HELD: 6.8-0002 (KISS#889), 6.4-0011 (KISS#891), 6.6-0006 (KISS#892), retirement floor (KISS#893). KISS#409 sweep: a new batch is a mail.
 
 **Prose waits (mail wakes you):** a new unpopped-vocab minor needs a take; dlpack and provider stay unpublished per board 398 A (private notes say what to re-check before a first publish); classify KISS-quantisation condition OPEN; cost 6.7-0006 waits on ThinkersJournal/KISS#125 (open 12-14). Held: drop v1/contract 4 once no provider emits them.
 
 **Private records** (never copy numbers or readings into this repo, a PR, commit or comment; board 635 A): C:/Projects/patent-records/fireline/, start at WATCH.md.
 
+
+WAIT: board 684 lift_residue wire shape + PR #110 merge | check: gh pr view 110 --repo ThinkersJournal/fireline --json state | wake: 2026-12-19T17:00:00Z
 
 WAIT: private records watch 30-day re-check (C:/Projects/patent-records/fireline/WATCH.md) | check: git ls-remote --heads origin main | wake: 2026-12-28T17:00:00Z
 
