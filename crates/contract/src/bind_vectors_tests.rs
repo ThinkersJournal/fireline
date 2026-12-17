@@ -3,7 +3,7 @@
 //! through the public evaluator. A unit test so that it can use the crate's private JSON reader. Draft-tracking: re-copy when kiss moves.
 
 use crate::json::{self, Value};
-use crate::{Environment, Expr};
+use crate::{Environment, Expr, ParseError};
 
 const DATA: &str = include_str!("../tests/data/kiss_bind_vectors.json");
 
@@ -57,9 +57,15 @@ fn kiss_bind_vectors() {
         let name = text("name");
         let launch = case.get("environment").expect("environment");
         let rank = usize::try_from(int(launch.get("rank").expect("rank"))).expect("a rank");
-        let got = Expr::parse_with_rank(text("expr"), rank)
-            .expect(name)
-            .bind(&bound(launch), None);
+        let parsed = Expr::parse_with_rank(text("expr"), rank);
+        // CireSnave 2026-12-17 (board 677, KISS#886 a): a constant that overflows is a build-time fault. The vendored vector
+        // `min_over_minus_one` (a symbol-free `i64::MIN / -1`) still says `affine_overflow` until KISS edits it; this is the one
+        // expected divergence, pinned so that a second one cannot hide.
+        if name == "min_over_minus_one" {
+            assert_eq!(parsed, Err(ParseError::ConstantOverflow), "{name}");
+            continue;
+        }
+        let got = parsed.expect(name).bind(&bound(launch), None);
         match text("expect") {
             "ok" => assert_eq!(got, Ok(int(case.get("value").expect("value"))), "{name}"),
             code => assert_eq!(got.map_err(|e| e.code()), Err(code), "{name}"),

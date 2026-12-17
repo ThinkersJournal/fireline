@@ -67,6 +67,10 @@ pub enum ParseError {
     /// A divisor that names no launch-scalar symbol and is zero (`/`) or not positive (`ceil_div`), such as `n / 0` or `ceil_div(8, 0)`:
     /// it cannot depend on the environment, so it is a build-time fault, not a bind-time decline (CONTRACT-6.12-0007, -0008).
     ConstantDivisor(i64),
+    /// A subtree that names no launch-scalar symbol and whose `+`, `-` or `*` leaves the signed 64-bit range, or is `i64::MIN / -1`,
+    /// such as `9223372036854775807 + 1` or `ceil_div(1, 9223372036854775807 + 1)`: it cannot depend on the environment, so it is a
+    /// build-time fault, not a bind-time `affine_overflow` (CireSnave 2026-12-17, board 677 886 a; KISS#886).
+    ConstantOverflow,
     /// A subscript `sym[k]` with `k >= rank`, where the contract declares the rank (see [`Expr::parse_with_rank`]). An out-of-bounds
     /// subscript is a build-time fault: the rank is the contract's, not the launch's (KISS `Decline::SubscriptOutOfBounds`, no code name).
     SubscriptOutOfBounds {
@@ -99,6 +103,7 @@ impl fmt::Display for ParseError {
             Self::Literal(s) => write!(f, "build_time: literal `{s}` does not fit i64"),
             Self::TooDeep => write!(f, "build_time: nesting deeper than {MAX_DEPTH}"),
             Self::ConstantDivisor(d) => write!(f, "build_time: constant divisor {d}"),
+            Self::ConstantOverflow => write!(f, "build_time: constant overflows i64"),
             Self::SubscriptOutOfBounds {
                 symbol,
                 index,
@@ -545,7 +550,7 @@ impl Expr {
         if p.peek().is_some() {
             return Err(p.err("trailing input"));
         }
-        check_constant_divisors(&root)?;
+        fold_constants(&root)?;
         Ok(Self { root })
     }
 
@@ -579,47 +584,37 @@ impl Expr {
     }
 }
 
-/// The value of a subtree that names no symbol, or `None` if it names one or its arithmetic would decline (left to bind time).
-fn const_value(node: &Node) -> Option<i64> {
+/// Fold a subtree at build time. `Ok(Some(v))` is a subtree that names no symbol and has value `v`; `Ok(None)` names a symbol (left to
+/// bind time). A symbol-free subtree is fixed at build time, so one that cannot be evaluated is a build-time fault, not a bind-time
+/// decline: a zero (or, for `ceil_div`, non-positive) divisor (CONTRACT-6.12-0007, -0008) and a `+ - *` or `i64::MIN / -1` that leaves
+/// the signed 64-bit range ([`ParseError::ConstantOverflow`]; CireSnave 2026-12-17, board 677 886 a). Only a divisor or an
+/// intermediate that names a symbol can decline at bind time.
+fn fold_constants(node: &Node) -> Result<Option<i64>, ParseError> {
     match node {
-        Node::Lit(v) => Some(*v),
-        Node::Scalar(_) | Node::Elem(..) => None,
+        Node::Lit(v) => Ok(Some(*v)),
+        Node::Scalar(_) | Node::Elem(..) => Ok(None),
         Node::Bin(op, l, r) => {
-            let (a, b) = (const_value(l)?, const_value(r)?);
-            match op {
+            let (a, b) = (fold_constants(l)?, fold_constants(r)?);
+            if *op == '/' && b == Some(0) {
+                return Err(ParseError::ConstantDivisor(0));
+            }
+            let (Some(a), Some(b)) = (a, b) else {
+                return Ok(None);
+            };
+            let v = match op {
                 '+' => a.checked_add(b),
                 '-' => a.checked_sub(b),
                 '*' => a.checked_mul(b),
                 _ => a.checked_div(b),
-            }
+            };
+            v.map(Some).ok_or(ParseError::ConstantOverflow)
         }
         Node::CeilDiv(l, r) => {
-            let (a, b) = (const_value(l)?, const_value(r)?);
-            (b > 0).then(|| a / b + i64::from(a % b > 0))
-        }
-    }
-}
-
-/// A divisor with no symbol is fixed at build time, so a zero (or, for `ceil_div`, non-positive) one is a build-time fault
-/// (CONTRACT-6.12-0007, -0008); only a divisor that names a symbol can decline at bind time.
-fn check_constant_divisors(node: &Node) -> Result<(), ParseError> {
-    match node {
-        Node::Lit(_) | Node::Scalar(_) | Node::Elem(..) => Ok(()),
-        Node::Bin(op, l, r) => {
-            check_constant_divisors(l)?;
-            check_constant_divisors(r)?;
-            match (op, const_value(r)) {
-                ('/', Some(0)) => Err(ParseError::ConstantDivisor(0)),
-                _ => Ok(()),
+            let (a, b) = (fold_constants(l)?, fold_constants(r)?);
+            if let Some(d) = b.filter(|d| *d <= 0) {
+                return Err(ParseError::ConstantDivisor(d));
             }
-        }
-        Node::CeilDiv(l, r) => {
-            check_constant_divisors(l)?;
-            check_constant_divisors(r)?;
-            match const_value(r) {
-                Some(d) if d <= 0 => Err(ParseError::ConstantDivisor(d)),
-                _ => Ok(()),
-            }
+            Ok(a.zip(b).map(|(a, b)| a / b + i64::from(a % b > 0)))
         }
     }
 }

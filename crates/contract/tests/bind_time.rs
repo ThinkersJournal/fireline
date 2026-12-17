@@ -102,49 +102,82 @@ fn extent_range_gates_the_final_value_only() {
     );
 }
 
-// KISS-CONTRACT-6.12-0005 and 6.6-0009(d): +, -, * and i64::MIN / -1 decline `affine_overflow`; never wrap or saturate.
+// KISS-CONTRACT-6.12-0005 and 6.6-0009(d): an overflowing +, -, * or i64::MIN / -1 that names a symbol declines `affine_overflow`
+// at bind time; never wrap or saturate.
 #[test]
 fn affine_overflow_declines() {
-    let e = env(1);
+    let e = env(2);
     for text in [
-        format!("{MAX} + 1"),
-        format!("0 - {MAX} - 2"),
-        format!("{MAX} * 2"),
+        format!("{MAX} + n"),
+        format!("0 - {MAX} - n"),
+        format!("{MAX} * n"),
     ] {
         let r = bind(&text, &e);
         assert_eq!(r, Err(BindDecline::AffineOverflow), "{text}");
         assert_eq!(r.unwrap_err().code(), "affine_overflow");
     }
-    // i64::MIN is reachable only by arithmetic (there is no unary minus): MIN / -1
+    // i64::MIN is reachable only by arithmetic (there is no unary minus): MIN / -1, the divisor naming a symbol
     let min = format!("(0 - {MAX} - 1)");
     assert_eq!(
-        bind(&format!("{min} / (0 - 1)"), &e),
+        bind(&format!("{min} / (0 - n + 1)"), &e),
         Err(BindDecline::AffineOverflow)
     );
     assert_eq!(
-        bind(&format!("{MAX} + 0"), &e),
+        bind(&format!("{MAX} + n - n"), &env(0)),
         Ok(i64::MAX),
         "the edge itself is fine"
     );
 }
 
+// CireSnave 2026-12-17 (board 677, KISS#886 a): a constant (symbol-free) subtree that overflows is a build-time fault, like a
+// constant zero divisor. Red without the change: these parsed and declined `affine_overflow` at bind time (or, for the divisor of a
+// `ceil_div`, were never checked).
+#[test]
+fn constant_overflow_is_build_time() {
+    let min = format!("(0 - {MAX} - 1)");
+    for bad in [
+        format!("{MAX} + 1"),
+        format!("0 - {MAX} - 2"),
+        format!("{MAX} * 2"),
+        format!("{min} / (0 - 1)"),
+        format!("ceil_div(1, {MAX} + 1)"),
+        format!("n + ({MAX} * 2)"),
+        format!("({MAX} + 1) - {MAX}"),
+        format!("{MAX} + 1 + n"),
+    ] {
+        let r = Expr::parse(&bad);
+        assert_eq!(r, Err(ParseError::ConstantOverflow), "{bad}");
+        assert_eq!(r.unwrap_err().code(), "build_time");
+    }
+    // the edge itself, and an overflow that needs a symbol, still parse
+    for ok in [
+        format!("{MAX} + 0"),
+        format!("{MAX} + n"),
+        format!("{min} / 1"),
+    ] {
+        assert!(Expr::parse(&ok).is_ok(), "{ok}");
+    }
+    // a constant zero divisor keeps its own fault
+    assert_eq!(Expr::parse("n / 0"), Err(ParseError::ConstantDivisor(0)));
+}
+
 // KISS-CONTRACT-6.12-0006: left to right; lookup before arithmetic; the first failing step names the decline; the range gate runs last.
 #[test]
 fn evaluation_order_names_the_first_failing_step() {
-    let e = Environment::new();
+    let e = env(1);
     // overflow in term 1 is reported before an unbound symbol in term 2
     assert_eq!(
-        bind(&format!("{MAX} + 1 + n"), &e),
+        bind(&format!("({MAX} + n) + ws_bytes"), &e),
         Err(BindDecline::AffineOverflow)
     );
     // an unbound symbol in term 1 comes before an overflow in term 2
     assert_eq!(
-        bind(&format!("n + {MAX} * 2"), &e),
-        Err(BindDecline::UnboundSymbol("n".into()))
+        bind(&format!("ws_bytes + ({MAX} * (n + 1))"), &e),
+        Err(BindDecline::UnboundSymbol("ws_bytes".into()))
     );
     // an arithmetic fault beats the range gate (the gate runs last)
     assert_eq!(
-        bind(&format!("({MAX} + 1) - {MAX}"), &e),
+        bind(&format!("({MAX} + n) - {MAX}"), &e),
         Err(BindDecline::AffineOverflow)
     );
 }
