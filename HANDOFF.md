@@ -23,4 +23,6 @@ WAIT: private records watch 30-day re-check (C:/Projects/patent-records/fireline
 
 **Also held (pm-kernels NOTICE lift-residue-wire-ruled; CireSnave board 684 "1"; board 684 no longer a blocker):** a lifted region is an ascending list of 32-bit node numbers after a one-sentence node-order pin; the semantics field gains a fourth member (Breaking for readers counting semantics fields; update to four). When kiss tells you its PR is on main: re-vendor, do 6.3-0008 and the lift-residue leg, vector-driven test red without each.
 
+**Also (pm-kernels NOTICE residue-binding-trigger):** if the 6.3-0008 leg produces residues, say so in the PR READY and name the node order the graph is built in, so pm-kernels can raise the residue-to-vector binding ask (KISS row triggers on the first producer).
+
 WAIT: KISS edits for 887/889/893/895 (pm-kernels TASK, reader pilot rerun) | check: gh issue view 887 --repo ThinkersJournal/KISS --json state | wake: 2026-12-19T17:00:00Z
