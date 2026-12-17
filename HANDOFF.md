@@ -19,4 +19,6 @@ WAIT: private records watch 30-day re-check (C:/Projects/patent-records/fireline
 
 **Held (pm-kernels NOTICE 677-wire-fields):** when KISS's PR adding two optional trailing fields (`accumulation_k` in Guarantees, `output_extents` in Interface) is on main and kiss mails you: re-vendor; reader parses both; typed decline on a missing accumulator-keyed cell and on a count or arity mismatch; a test red without each. Mail wakes you.
 
+**Also held (pm-kernels NOTICE 887-revision_base-array), same update:** `revision_base` becomes an array [kiss_ops_spec_version, recipe_grammar_version, kiss_ref_semver, generator_commit], each a non-empty string without comma or LF; golden Provenance line becomes [r0, r0, r0, r0]. Reader fails on wrong count, empty element, comma or LF; a test red without each.
+
 WAIT: KISS edits for 887/889/893/895 (pm-kernels TASK, reader pilot rerun) | check: gh issue view 887 --repo ThinkersJournal/KISS --json state | wake: 2026-12-19T17:00:00Z
