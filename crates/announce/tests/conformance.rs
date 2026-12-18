@@ -36,8 +36,8 @@ fn adv(profiles: &[u16], capabilities: u64) -> SeamHello {
     SeamHello::advertise(profiles, capabilities).expect("an acceptable profile list")
 }
 
-// A list the wire cannot carry is refused, never truncated or reordered. Red without the change: a 17-entry list used to come back as
-// a 16-entry envelope in release builds, and an unsorted one built an envelope that fails its own `validate`.
+// A list the wire cannot carry is refused with a typed error in every build profile: over the cap is `TooManyProfiles(len)`, not
+// strictly ascending is `NotAscending`.
 #[test]
 fn advertise_refuses_what_the_wire_cannot_carry() {
     let long: Vec<u16> = (1..=17).collect();

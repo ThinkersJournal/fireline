@@ -192,8 +192,7 @@ pub struct Negotiated {
 impl SeamHello {
     /// Build an advertisement from a strictly ascending profile list and capability bits. A list that is not acceptable on the wire is
     /// refused, never coerced: more than [`SEAM_MAX_PROFILES`] entries is [`SeamError::TooManyProfiles`] (carrying the length, saturated
-    /// at `u16::MAX`) and a list that is not strictly ascending is [`SeamError::NotAscending`]. Before 0.27.1 a long list was silently
-    /// truncated in release builds (a `debug_assert` caught it only in debug builds).
+    /// at `u16::MAX`) and a list that is not strictly ascending is [`SeamError::NotAscending`].
     ///
     /// # Errors
     /// [`SeamError::TooManyProfiles`] or [`SeamError::NotAscending`].
