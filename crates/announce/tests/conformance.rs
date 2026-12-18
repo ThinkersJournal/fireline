@@ -32,9 +32,40 @@ fn the_magic_spells_seam_on_a_little_endian_wire() {
     assert_eq!(SEAM_MAGIC, 0x4D41_4553);
 }
 
+fn adv(profiles: &[u16], capabilities: u64) -> SeamHello {
+    SeamHello::advertise(profiles, capabilities).expect("an acceptable profile list")
+}
+
+// A list the wire cannot carry is refused with a typed error in every build profile: over the cap is `TooManyProfiles(len)`, not
+// strictly ascending is `NotAscending`.
+#[test]
+fn advertise_refuses_what_the_wire_cannot_carry() {
+    let long: Vec<u16> = (1..=17).collect();
+    assert_eq!(
+        SeamHello::advertise(&long, 0),
+        Err(SeamError::TooManyProfiles(17))
+    );
+    let huge = vec![0u16; 70_000];
+    assert_eq!(
+        SeamHello::advertise(&huge, 0),
+        Err(SeamError::TooManyProfiles(u16::MAX))
+    );
+    assert_eq!(
+        SeamHello::advertise(&[2, 1], 0),
+        Err(SeamError::NotAscending)
+    );
+    assert_eq!(
+        SeamHello::advertise(&[1, 1], 0),
+        Err(SeamError::NotAscending)
+    );
+    // the cap itself is fine
+    let at_cap: Vec<u16> = (1..=16).collect();
+    assert_eq!(adv(&at_cap, 0).profiles_len, 16);
+}
+
 #[test]
 fn advertise_fills_every_field_and_zeroes_all_reserved_bytes() {
-    let h = SeamHello::advertise(&[1, 2, 3], SEAM_CAP_DLPACK_EXT_V1);
+    let h = adv(&[1, 2, 3], SEAM_CAP_DLPACK_EXT_V1);
     assert_eq!(h.magic, SEAM_MAGIC);
     assert_eq!(h.envelope_version, SEAM_ENVELOPE_VERSION);
     assert_eq!(h.profiles_len, 3);
@@ -42,10 +73,7 @@ fn advertise_fills_every_field_and_zeroes_all_reserved_bytes() {
     assert_eq!(h.reserved, [0; 3]);
     assert_eq!(h.reserved1, [0; 6]);
     assert_eq!(h.capabilities, SEAM_CAP_DLPACK_EXT_V1);
-    assert_eq!(
-        SeamHello::profile_v1(7),
-        SeamHello::advertise(&[PROFILE_V1], 7)
-    );
+    assert_eq!(SeamHello::profile_v1(7), adv(&[PROFILE_V1], 7));
 }
 
 // ---- Wire codec ------------------------------------------------------------------------------------------------------
@@ -64,10 +92,10 @@ fn the_wire_bytes_are_the_kiss_reference_envelope() {
 #[test]
 fn wire_round_trip_for_a_range_of_envelopes() {
     for h in [
-        SeamHello::advertise(&[], 0),
+        adv(&[], 0),
         SeamHello::profile_v1(u64::MAX),
-        SeamHello::advertise(&[1, 2, 3, 65535], 0x8000_0000_0000_0001),
-        SeamHello::advertise(&(1..=16).collect::<Vec<u16>>(), 5),
+        adv(&[1, 2, 3, 65535], 0x8000_0000_0000_0001),
+        adv(&(1..=16).collect::<Vec<u16>>(), 5),
     ] {
         assert_eq!(
             SeamHello::from_wire_bytes(&h.to_wire_bytes()),
@@ -112,7 +140,7 @@ fn a_reader_hard_rejects_each_malformed_envelope_with_its_own_error() {
         SeamHello::from_wire_bytes(&b),
         Err(SeamError::TooManyProfiles(17))
     );
-    let mut b = SeamHello::advertise(&[1, 2], 0).to_wire_bytes();
+    let mut b = adv(&[1, 2], 0).to_wire_bytes();
     b[10..12].copy_from_slice(&2u16.to_le_bytes());
     b[12..14].copy_from_slice(&1u16.to_le_bytes());
     assert_eq!(SeamHello::from_wire_bytes(&b), Err(SeamError::NotAscending));
@@ -120,19 +148,16 @@ fn a_reader_hard_rejects_each_malformed_envelope_with_its_own_error() {
 
 #[test]
 fn validate_returns_exactly_the_live_profiles() {
-    assert_eq!(
-        SeamHello::advertise(&[1, 2], 0).validate(),
-        Ok(&[1u16, 2][..])
-    );
-    assert_eq!(SeamHello::advertise(&[], 0).validate(), Ok(&[][..]));
+    assert_eq!(adv(&[1, 2], 0).validate(), Ok(&[1u16, 2][..]));
+    assert_eq!(adv(&[], 0).validate(), Ok(&[][..]));
 }
 
 // ---- Role-aware negotiation ------------------------------------------------------------------------------------------
 
 #[test]
 fn highest_mutually_supported_profile_wins_and_a_disjoint_set_hard_fails() {
-    let a = SeamHello::advertise(&[1, 2, 3], 0);
-    let b = SeamHello::advertise(&[2, 3, 5], 0);
+    let a = adv(&[1, 2, 3], 0);
+    let b = adv(&[2, 3, 5], 0);
     assert_eq!(
         negotiate_with_role(&a, &b, Role::Consumer).unwrap().profile,
         3
@@ -141,11 +166,7 @@ fn highest_mutually_supported_profile_wins_and_a_disjoint_set_hard_fails() {
         negotiate_with_role(&b, &a, Role::Provider).unwrap().profile,
         3
     );
-    match negotiate_with_role(
-        &SeamHello::advertise(&[1], 0),
-        &SeamHello::advertise(&[2], 0),
-        Role::Consumer,
-    ) {
+    match negotiate_with_role(&adv(&[1], 0), &adv(&[2], 0), Role::Consumer) {
         Err(SeamError::VersionMismatch { local, remote }) => {
             assert_eq!((local, remote), (vec![1], vec![2]));
         }

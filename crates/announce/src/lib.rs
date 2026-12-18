@@ -190,21 +190,25 @@ pub struct Negotiated {
 }
 
 impl SeamHello {
-    /// Build an advertisement from an ascending profile list and capability bits. Never panics: a list longer than the cap is truncated
-    /// (a caller bug surfaced by the `debug_assert`s rather than a release abort).
-    pub fn advertise(profiles: &[u16], capabilities: u64) -> Self {
-        debug_assert!(
-            profiles.len() <= SEAM_MAX_PROFILES,
-            "advertise: more than {SEAM_MAX_PROFILES} profiles"
-        );
-        debug_assert!(
-            profiles.windows(2).all(|w| w[0] < w[1]),
-            "advertise: profiles must be strictly ascending"
-        );
-        let n = profiles.len().min(SEAM_MAX_PROFILES);
+    /// Build an advertisement from a strictly ascending profile list and capability bits. A list that is not acceptable on the wire is
+    /// refused, never coerced: more than [`SEAM_MAX_PROFILES`] entries is [`SeamError::TooManyProfiles`] (carrying the length, saturated
+    /// at `u16::MAX`) and a list that is not strictly ascending is [`SeamError::NotAscending`].
+    ///
+    /// # Errors
+    /// [`SeamError::TooManyProfiles`] or [`SeamError::NotAscending`].
+    pub fn advertise(profiles: &[u16], capabilities: u64) -> Result<Self, SeamError> {
+        if profiles.len() > SEAM_MAX_PROFILES {
+            return Err(SeamError::TooManyProfiles(
+                u16::try_from(profiles.len()).unwrap_or(u16::MAX),
+            ));
+        }
+        if !profiles.windows(2).all(|w| w[0] < w[1]) {
+            return Err(SeamError::NotAscending);
+        }
+        let n = profiles.len();
         let mut arr = [0u16; SEAM_MAX_PROFILES];
-        arr[..n].copy_from_slice(&profiles[..n]);
-        Self {
+        arr[..n].copy_from_slice(profiles);
+        Ok(Self {
             magic: SEAM_MAGIC,
             envelope_version: SEAM_ENVELOPE_VERSION,
             reserved: [0; 3],
@@ -212,12 +216,22 @@ impl SeamHello {
             profiles: arr,
             reserved1: [0; 6],
             capabilities,
-        }
+        })
     }
 
     /// The standard advertisement today: Profile v1 with the given capability bits.
     pub fn profile_v1(capabilities: u64) -> Self {
-        Self::advertise(&[PROFILE_V1], capabilities)
+        let mut profiles = [0u16; SEAM_MAX_PROFILES];
+        profiles[0] = PROFILE_V1;
+        Self {
+            magic: SEAM_MAGIC,
+            envelope_version: SEAM_ENVELOPE_VERSION,
+            reserved: [0; 3],
+            profiles_len: 1,
+            profiles,
+            reserved1: [0; 6],
+            capabilities,
+        }
     }
 
     /// Validate the envelope and return the advertised profiles. A remote envelope MUST pass this before it is negotiated.
