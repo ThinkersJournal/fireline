@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.30.0] — **BREAKING** fireline-synth now takes unpopped-vocab ~0.157.1
+
+`fireline-synth` now depends on `unpopped-vocab` `~0.157.1`. Its public fields name that crate's types, so a consumer moves to 0.157 with it. Tests: `cargo test --workspace`.
+
 ## [0.29.1] — docs: the roadmap table states 0.29.0 and the synth pin
 
 The roadmap names the 0.29.0 tree and the `unpopped-vocab` ~0.152.1 pin. No code change.
