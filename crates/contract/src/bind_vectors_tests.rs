@@ -58,8 +58,7 @@ fn kiss_bind_vectors() {
         let launch = case.get("environment").expect("environment");
         let rank = usize::try_from(int(launch.get("rank").expect("rank"))).expect("a rank");
         let parsed = Expr::parse_with_rank(text("expr"), rank);
-        // `build_time` (6.12-0002): the text is refused when it is parsed, before any environment (a constant that overflows included,
-        // board 677 886 a).
+        // `build_time` (6.12-0002): the text is refused when it is parsed, before any environment, a constant that overflows included.
         if text("expect") == "build_time" {
             assert_eq!(parsed.map_err(|e| e.code()), Err("build_time"), "{name}");
             continue;
