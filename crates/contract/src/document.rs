@@ -17,7 +17,10 @@ use core::fmt;
 /// The `contract_version` of the schema this crate follows: the decimal token `4` (6.1-0008).
 pub const CONTRACT_VERSION: u64 = 4;
 /// The `contract_version` values this reader accepts: 4, and 5 (KISS 476 stage 2) which a reader accepts alongside 4 until 4 is retired.
-pub const SUPPORTED_CONTRACT_VERSIONS: &[u64] = &[4, 5];
+pub const SUPPORTED_CONTRACT_VERSIONS: &[u64] = &[4, 5, 6, 7];
+/// The `contract_version` of KISS-Contract's own schema today: the decimal token `7` (6.1-0008). The reader's retirement floor is the
+/// lowest value of [`SUPPORTED_CONTRACT_VERSIONS`] (8-0007); no contract field declares it.
+pub const LATEST_CONTRACT_VERSION: u64 = 7;
 /// The only recognised `contract_kind` (6.1-0007, 6.11-0002).
 pub const CONTRACT_KIND: &str = "kiss-contract";
 /// The magic that begins every document (6.11-0002): ASCII `KISC`.
@@ -177,11 +180,19 @@ fn lower_hex8(s: &[u8]) -> Option<u32> {
 /// # Errors
 /// [`DocumentError::LengthOverCap`] when `body` is longer than [`MAX_DOCUMENT_BODY_LEN`] (6.11-0003a).
 pub fn encode_document(body: &[u8]) -> Result<Vec<u8>, DocumentError> {
+    encode_document_at(body, CONTRACT_VERSION)
+}
+
+/// Frame a contract document at an explicit `contract_version`: [`encode_document`] with the version the caller names.
+///
+/// # Errors
+/// [`DocumentError::LengthOverCap`] when `body` is longer than [`MAX_DOCUMENT_BODY_LEN`] (6.11-0003a).
+pub fn encode_document_at(body: &[u8], version: u64) -> Result<Vec<u8>, DocumentError> {
     if body.len() as u64 > MAX_DOCUMENT_BODY_LEN {
         return Err(DocumentError::LengthOverCap);
     }
     let mut out = format!(
-        "KISC {CONTRACT_KIND} {CONTRACT_VERSION} len={} crc32={:08x}\n",
+        "KISC {CONTRACT_KIND} {version} len={} crc32={:08x}\n",
         body.len(),
         crc32(body)
     )

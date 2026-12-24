@@ -32,7 +32,7 @@ fn the_whole_reader_decides_the_op_dag_vectors() {
             panic!("bad row {line:?}")
         };
         let bytes = unhex(hex);
-        let got = tables.read_contract(&bytes, &[4]);
+        let got = tables.read_contract(&bytes, &[7]);
         n += 1;
         match kind {
             "A" => {

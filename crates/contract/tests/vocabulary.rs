@@ -22,16 +22,16 @@ fn a_symbol_the_contract_does_not_declare_is_a_build_time_fault() {
     let packed = ctx(PACKED, 2);
     for text in [
         "strides0[0]",
-        "n + off0",
+        "n+off0",
         "ws_bytes",
-        "ceil_div(n, 4) + param0",
+        "ceil_div(n,4)+param0",
         "extents1[0]",
     ] {
         let expected = match text {
             "strides0[0]" => "strides0",
-            "n + off0" => "off0",
+            "n+off0" => "off0",
             "ws_bytes" => "ws_bytes",
-            "ceil_div(n, 4) + param0" => "param0",
+            "ceil_div(n,4)+param0" => "param0",
             _ => "extents1",
         };
         assert_eq!(
@@ -43,14 +43,14 @@ fn a_symbol_the_contract_does_not_declare_is_a_build_time_fault() {
         assert!(Expr::parse(text).is_ok(), "{text}");
     }
     // the declared symbols, in every position, parse
-    assert!(Expr::parse_in("ceil_div(extents0[1] * extents0[0], n) + n", &packed).is_ok());
+    assert!(Expr::parse_in("ceil_div(extents0[1]*extents0[0],n)+n", &packed).is_ok());
 }
 
 // The vocabulary follows the Interface: the strided cell declares strides, offsets and the workspace size.
 #[test]
 fn the_vocabulary_follows_the_interface() {
     let strided = ctx(STRIDED, 2);
-    for text in ["strides0[1] * extents0[1]", "off0 + n", "ws_bytes / 4", "n"] {
+    for text in ["strides0[1]*extents0[1]", "off0+n", "ws_bytes/4", "n"] {
         assert!(Expr::parse_in(text, &strided).is_ok(), "{text}");
     }
     // ws_ptr (class 6) is a pointer and param0 is undeclared here: neither is a symbol this contract's Dispatch can name
@@ -90,13 +90,13 @@ fn rank_and_vocabulary_together() {
 // End to end: parse in the contract's context at build time, bind at launch time.
 #[test]
 fn parse_in_the_contract_then_bind_at_launch() {
-    let e = Expr::parse_in("ceil_div(extents0[0] * extents0[1], 256)", &ctx(PACKED, 2)).unwrap();
+    let e = Expr::parse_in("ceil_div(extents0[0]*extents0[1],256)", &ctx(PACKED, 2)).unwrap();
     let mut env = Environment::new();
     env.set_array("extents0", &[64, 100]);
     assert_eq!(e.bind(&env, None), Ok(25));
     // an unassigned declared symbol is still a bind-time decline, never a build-time one
     assert_eq!(
-        Expr::parse_in("n + 1", &ctx(PACKED, 2))
+        Expr::parse_in("n+1", &ctx(PACKED, 2))
             .unwrap()
             .bind(&Environment::new(), None),
         Err(BindDecline::UnboundSymbol("n".into()))

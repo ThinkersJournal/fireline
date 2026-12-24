@@ -28,6 +28,9 @@ use crate::op_facts::OpFactSource;
 use crate::values::{
     InterfaceValues, ValueError, check_dispatch, check_launch_scalars, interface_values,
 };
+use crate::wire::{
+    WireError, accumulator_keyed, parse_accumulation_k, parse_lift_residue, parse_output_extents,
+};
 
 /// The first fault found, naming the layer.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -47,6 +50,8 @@ pub enum ReadError {
     Values(ValueError),
     /// The `positional_signature`.
     Signature(SignatureError),
+    /// A wire field of contract 6 or 7: `accumulation_k`, `output_extents` or `lift_residue`.
+    Wire(WireError),
 }
 
 impl fmt::Display for ReadError {
@@ -59,6 +64,7 @@ impl fmt::Display for ReadError {
             Self::Consistency(e) => e.fmt(f),
             Self::Values(e) => e.fmt(f),
             Self::Signature(e) => e.fmt(f),
+            Self::Wire(e) => e.fmt(f),
         }
     }
 }
@@ -68,7 +74,7 @@ impl std::error::Error for ReadError {}
 macro_rules! from {
     ($($t:ty => $v:ident),*) => { $(impl From<$t> for ReadError { fn from(e: $t) -> Self { Self::$v(e) } })* };
 }
-from!(DocumentError => Document, FieldError => Fields, IdentityError => Identity, SemanticsError => Semantics, ConsistencyError => Consistency, ValueError => Values, SignatureError => Signature);
+from!(DocumentError => Document, FieldError => Fields, IdentityError => Identity, SemanticsError => Semantics, ConsistencyError => Consistency, ValueError => Values, SignatureError => Signature, WireError => Wire);
 
 /// A contract that passed every layer, with the typed pieces the layers produced.
 #[derive(Clone, Debug)]
@@ -110,6 +116,7 @@ pub fn read_contract<'a>(
     let signature = Signature::parse(contract.get(2, "positional_signature").unwrap_or_default())?;
     let context = Context::of_interface(values.rank, &signature);
     check_dispatch(&contract, &context)?;
+    check_wire_fields(&contract, &op_dag, &context, dtypes)?;
     Ok(Checked {
         document,
         contract,
@@ -118,4 +125,47 @@ pub fn read_contract<'a>(
         signature,
         context,
     })
+}
+
+/// The wire fields of contract versions 6 and 7 (6.8-0015, 6.5-0021, 6.4-0012), read from the checked contract: `accumulation_k` is
+/// well formed when present and **required** on an accumulator-keyed cell; `output_extents` is well shaped for the contract's rank and
+/// launch-scalar vocabulary (its element count is checked against the operand count by [`crate::wire::parse_output_extents`], which a caller
+/// that knows the outputs calls); `lift_residue` is well formed. Contracts below version 6 carry none of them.
+fn check_wire_fields(
+    contract: &Contract<'_>,
+    op_dag: &OpDag<'_>,
+    context: &Context,
+    dtypes: &dyn DtypeSource,
+) -> Result<(), WireError> {
+    let version = contract.contract_version;
+    if version >= 6 {
+        match contract.get(5, "accumulation_k") {
+            Some(v) => {
+                parse_accumulation_k(v, dtypes)?;
+            }
+            None => {
+                let accept = contract.get(0, "accept_predicate").unwrap_or_default();
+                if accumulator_keyed(accept, op_dag) {
+                    return Err(WireError {
+                        field: "accumulation_k",
+                        clause: "6.8-0015",
+                        detail: "an accumulator-keyed cell carries no accumulation_k".to_owned(),
+                    });
+                }
+            }
+        }
+        if let Some(v) = contract.get(2, "output_extents") {
+            let rank = contract
+                .get(2, "rank")
+                .and_then(|r| r.parse().ok())
+                .unwrap_or(0);
+            parse_output_extents(v, None, rank, context)?;
+        }
+    }
+    if version >= 7
+        && let Some(v) = contract.get(1, "lift_residue")
+    {
+        parse_lift_residue(v)?;
+    }
+    Ok(())
 }
