@@ -55,7 +55,7 @@ fn the_golden_document_passes_every_layer() {
         Expr::parse_in("n", &c.context),
         Err(ParseError::UnknownSymbol("n".into()))
     );
-    assert!(Expr::parse_in("7 + 1", &c.context).is_ok());
+    assert!(Expr::parse_in("7+1", &c.context).is_ok());
 }
 
 // The first fault wins, and it names its layer.

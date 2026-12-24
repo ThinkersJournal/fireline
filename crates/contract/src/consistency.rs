@@ -95,6 +95,8 @@ pub enum ConsistencyError {
     ReducedMantissaNeedsTier,
     /// A `supported_dtype_set` that is not `[` tokens separated by `, ` `]`, or holds a token the KISS-Classify dtype table does not know (6.7-0003).
     DtypeToken(String),
+    /// A wire field of contract 6 or 7 whose value its clause does not allow (`revision_base`, 6.9-0009).
+    Wire(crate::wire::WireError),
     /// `audited_status` is not the value the derivation rule yields for the Guarantees' own fields (6.8-0008..-0010).
     AuditedStatus {
         /// What the rule yields (`audited` or `unaudited`).
@@ -129,8 +131,10 @@ fn blob_ok(s: &str) -> bool {
 }
 
 /// `math_fidelity` (6.8-0004a): `bit-stable`, or `reduced-mantissa-permitted:<n>` with `n` a canonical decimal from 1 to 52.
-fn math_fidelity_ok(s: &str) -> bool {
+fn math_fidelity_ok(s: &str, version: u64) -> bool {
+    // `contraction-permitted` is a value from contract 6 (KISS-OPS 6.17-0013); spelled exactly so, with no `:<n>` suffix (6.8-0004a).
     s == "bit-stable"
+        || (version >= 6 && s == "contraction-permitted")
         || s.strip_prefix("reduced-mantissa-permitted:")
             .is_some_and(|n| {
                 n.bytes().all(|b| b.is_ascii_digit())
@@ -202,6 +206,25 @@ fn governing_kind(tiers: &str) -> Result<TierKind, ConsistencyError> {
     Ok(if any { kind } else { TierKind::None })
 }
 
+/// The governing tier kind of a contract-6 `per_backend_ulp_tiers` value, read by the strict entry grammar of 6.8-0002 ([`crate::wire::parse_tiers`]):
+/// an entry with no quantity, an unknown or repeated or misordered quantity, or an unpinned spelling is a fault.
+fn strict_governing_kind(tiers: &str) -> Result<TierKind, ConsistencyError> {
+    let entries = crate::wire::parse_tiers(tiers).map_err(|_| ConsistencyError::Tiers)?;
+    let mut kind = TierKind::T0;
+    for e in &entries {
+        kind = kind.max(match e.max_ulp {
+            Some(0) => TierKind::T0,
+            Some(_) => TierKind::Tulp,
+            None => TierKind::Tother,
+        });
+    }
+    Ok(if entries.is_empty() {
+        TierKind::None
+    } else {
+        kind
+    })
+}
+
 /// KISS-OPS-6.8-0008's table.
 fn derived_precision_class(kind: TierKind, stability: &str) -> &'static str {
     match (kind, stability) {
@@ -259,7 +282,7 @@ pub fn check_consistency(c: &Contract<'_>) -> Result<(), ConsistencyError> {
     }
     // Guarantees.
     let fidelity = get(c, GUARANTEES, "math_fidelity");
-    if !math_fidelity_ok(fidelity) {
+    if !math_fidelity_ok(fidelity, c.contract_version) {
         return Err(ConsistencyError::NotInVocabulary {
             field: "guarantees.math_fidelity",
             value: fidelity.to_owned(),
@@ -290,7 +313,11 @@ pub fn check_consistency(c: &Contract<'_>) -> Result<(), ConsistencyError> {
     let class = get(c, CAPABILITIES, "precision_class");
     in_vocab("capabilities.precision_class", class, &PRECISION_CLASSES)?;
     let tiers = get(c, GUARANTEES, "per_backend_ulp_tiers");
-    let kind = governing_kind(tiers)?;
+    let kind = if c.contract_version >= 6 {
+        strict_governing_kind(tiers)?
+    } else {
+        governing_kind(tiers)?
+    };
     if get(c, GUARANTEES, "math_fidelity").starts_with("reduced-mantissa-permitted")
         && tiers.trim() == "[]"
     {
@@ -304,6 +331,10 @@ pub fn check_consistency(c: &Contract<'_>) -> Result<(), ConsistencyError> {
         });
     }
     // Provenance.
+    if c.contract_version >= 6 {
+        crate::wire::parse_revision_base(get(c, PROVENANCE, "revision_base"))
+            .map_err(ConsistencyError::Wire)?;
+    }
     if get(c, PROVENANCE, "cost_provenance") != cost {
         return Err(disagree("provenance.cost_provenance", "6.9-0006"));
     }

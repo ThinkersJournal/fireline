@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! KISS's `bind_vectors.json` (kiss origin/main a27d5b3, KISS-CONFORM-6.7-0006), vendored as `tests/data/kiss_bind_vectors.json`, run
+//! KISS's `bind_vectors.json` (kiss origin/main 3056886, 0.40.0, KISS-CONFORM-6.7-0006), vendored as `tests/data/kiss_bind_vectors.json`, run
 //! through the public evaluator. A unit test so that it can use the crate's private JSON reader. Draft-tracking: re-copy when kiss moves.
 
 use crate::json::{self, Value};
-use crate::{Environment, Expr, ParseError};
+use crate::{Environment, Expr};
 
 const DATA: &str = include_str!("../tests/data/kiss_bind_vectors.json");
 
@@ -51,18 +51,16 @@ fn bound(v: &Value) -> Environment {
 fn kiss_bind_vectors() {
     let doc = json::parse(DATA).expect("vendored JSON");
     let cases = doc.get("cases").and_then(Value::as_arr).expect("cases");
-    assert_eq!(cases.len(), 11);
+    assert_eq!(cases.len(), 12);
     for case in cases {
         let text = |k: &str| case.get(k).and_then(Value::as_str).expect("a string");
         let name = text("name");
         let launch = case.get("environment").expect("environment");
         let rank = usize::try_from(int(launch.get("rank").expect("rank"))).expect("a rank");
         let parsed = Expr::parse_with_rank(text("expr"), rank);
-        // CireSnave 2026-12-17 (board 677, KISS#886 a): a constant that overflows is a build-time fault. The vendored vector
-        // `min_over_minus_one` (a symbol-free `i64::MIN / -1`) still says `affine_overflow` until KISS edits it; this is the one
-        // expected divergence, pinned so that a second one cannot hide.
-        if name == "min_over_minus_one" {
-            assert_eq!(parsed, Err(ParseError::ConstantOverflow), "{name}");
+        // `build_time` (6.12-0002): the text is refused when it is parsed, before any environment, a constant that overflows included.
+        if text("expect") == "build_time" {
+            assert_eq!(parsed.map_err(|e| e.code()), Err("build_time"), "{name}");
             continue;
         }
         let got = parsed.expect(name).bind(&bound(launch), None);

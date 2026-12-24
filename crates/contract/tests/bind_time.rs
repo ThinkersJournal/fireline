@@ -26,16 +26,16 @@ fn bind(text: &str, e: &Environment) -> Result<i64, BindDecline> {
 #[test]
 fn bound_environment_gives_each_launch_its_own_value() {
     for n in [1, 12, 4096] {
-        assert_eq!(bind("ceil_div(n, 4) * 4", &env(n)), Ok((n + 3) / 4 * 4));
+        assert_eq!(bind("ceil_div(n,4)*4", &env(n)), Ok((n + 3) / 4 * 4));
     }
-    assert_eq!(bind("extents0[1] * 2", &env(1)), Ok(8));
+    assert_eq!(bind("extents0[1]*2", &env(1)), Ok(8));
 }
 
 // KISS-CONTRACT-6.12-0002: a malformed expression is a build-time fault, never one of the bind-time codes.
 #[test]
 fn malformed_expression_is_build_time() {
     for bad in [
-        "n +", "wobble(", "n[0]", "extents0", "wobble", "1 +* 2", "", "(n", "n n", "é",
+        "n+", "wobble(", "n[0]", "extents0", "wobble", "1+*2", "", "(n", "n n", "é",
     ] {
         let r = Expr::parse(bad);
         assert!(r.is_err(), "{bad:?} must not parse");
@@ -62,7 +62,7 @@ fn malformed_expression_is_build_time() {
 #[test]
 fn unbound_symbol_declines() {
     let e = Environment::new();
-    let r = bind("n + 1", &e);
+    let r = bind("n+1", &e);
     assert_eq!(r, Err(BindDecline::UnboundSymbol("n".into())));
     assert_eq!(r.unwrap_err().code(), "unbound_symbol");
     assert_eq!(
@@ -79,12 +79,8 @@ fn unbound_symbol_declines() {
 #[test]
 fn extent_range_gates_the_final_value_only() {
     let e = env(5);
-    assert_eq!(
-        bind("n - 9 + 9", &e),
-        Ok(5),
-        "negative intermediate is legal"
-    );
-    let r = bind("n - 9", &e);
+    assert_eq!(bind("n-9+9", &e), Ok(5), "negative intermediate is legal");
+    let r = bind("n-9", &e);
     assert_eq!(r, Err(BindDecline::ExtentOutOfRange(-4)));
     assert_eq!(r.unwrap_err().code(), "extent_out_of_range");
     let x = Expr::parse("n").unwrap();
@@ -95,7 +91,7 @@ fn extent_range_gates_the_final_value_only() {
     assert_eq!(x.bind(&e, Some(0..=5)), Ok(5));
     // a value past i32 is not narrowed or truncated here
     assert_eq!(
-        Expr::parse("4294967296 * 1")
+        Expr::parse("4294967296*1")
             .unwrap()
             .bind(&e, Some(0..=i64::MAX)),
         Ok(4_294_967_296)
@@ -107,23 +103,19 @@ fn extent_range_gates_the_final_value_only() {
 #[test]
 fn affine_overflow_declines() {
     let e = env(2);
-    for text in [
-        format!("{MAX} + n"),
-        format!("0 - {MAX} - n"),
-        format!("{MAX} * n"),
-    ] {
+    for text in [format!("{MAX}+n"), format!("0-{MAX}-n"), format!("{MAX}*n")] {
         let r = bind(&text, &e);
         assert_eq!(r, Err(BindDecline::AffineOverflow), "{text}");
         assert_eq!(r.unwrap_err().code(), "affine_overflow");
     }
     // i64::MIN is reachable only by arithmetic (there is no unary minus): MIN / -1, the divisor naming a symbol
-    let min = format!("(0 - {MAX} - 1)");
+    let min = format!("(0-{MAX}-1)");
     assert_eq!(
-        bind(&format!("{min} / (0 - n + 1)"), &e),
+        bind(&format!("{min}/(0-n+1)"), &e),
         Err(BindDecline::AffineOverflow)
     );
     assert_eq!(
-        bind(&format!("{MAX} + n - n"), &env(0)),
+        bind(&format!("{MAX}+n-n"), &env(0)),
         Ok(i64::MAX),
         "the edge itself is fine"
     );
@@ -134,31 +126,27 @@ fn affine_overflow_declines() {
 // `ceil_div`, were never checked).
 #[test]
 fn constant_overflow_is_build_time() {
-    let min = format!("(0 - {MAX} - 1)");
+    let min = format!("(0-{MAX}-1)");
     for bad in [
-        format!("{MAX} + 1"),
-        format!("0 - {MAX} - 2"),
-        format!("{MAX} * 2"),
-        format!("{min} / (0 - 1)"),
-        format!("ceil_div(1, {MAX} + 1)"),
-        format!("n + ({MAX} * 2)"),
-        format!("({MAX} + 1) - {MAX}"),
-        format!("{MAX} + 1 + n"),
+        format!("{MAX}+1"),
+        format!("0-{MAX}-2"),
+        format!("{MAX}*2"),
+        format!("{min}/(0-1)"),
+        format!("ceil_div(1,{MAX}+1)"),
+        format!("n+({MAX}*2)"),
+        format!("({MAX}+1)-{MAX}"),
+        format!("{MAX}+1+n"),
     ] {
         let r = Expr::parse(&bad);
         assert_eq!(r, Err(ParseError::ConstantOverflow), "{bad}");
         assert_eq!(r.unwrap_err().code(), "build_time");
     }
     // the edge itself, and an overflow that needs a symbol, still parse
-    for ok in [
-        format!("{MAX} + 0"),
-        format!("{MAX} + n"),
-        format!("{min} / 1"),
-    ] {
+    for ok in [format!("{MAX}+0"), format!("{MAX}+n"), format!("{min}/1")] {
         assert!(Expr::parse(&ok).is_ok(), "{ok}");
     }
     // a constant zero divisor keeps its own fault
-    assert_eq!(Expr::parse("n / 0"), Err(ParseError::ConstantDivisor(0)));
+    assert_eq!(Expr::parse("n/0"), Err(ParseError::ConstantDivisor(0)));
 }
 
 // KISS-CONTRACT-6.12-0006: left to right; lookup before arithmetic; the first failing step names the decline; the range gate runs last.
@@ -167,17 +155,17 @@ fn evaluation_order_names_the_first_failing_step() {
     let e = env(1);
     // overflow in term 1 is reported before an unbound symbol in term 2
     assert_eq!(
-        bind(&format!("({MAX} + n) + ws_bytes"), &e),
+        bind(&format!("({MAX}+n)+ws_bytes"), &e),
         Err(BindDecline::AffineOverflow)
     );
     // an unbound symbol in term 1 comes before an overflow in term 2
     assert_eq!(
-        bind(&format!("ws_bytes + ({MAX} * (n + 1))"), &e),
+        bind(&format!("ws_bytes+({MAX}*(n+1))"), &e),
         Err(BindDecline::UnboundSymbol("ws_bytes".into()))
     );
     // an arithmetic fault beats the range gate (the gate runs last)
     assert_eq!(
-        bind(&format!("({MAX} + n) - {MAX}"), &e),
+        bind(&format!("({MAX}+n)-{MAX}"), &e),
         Err(BindDecline::AffineOverflow)
     );
 }
@@ -190,36 +178,26 @@ fn division_semantics_are_pinned() {
         .set_scalar("param1", 10)
         .set_scalar("param2", 2);
     // -7 / 2 == -3 and never -4: intermediate negative, so add it back before the final gate
-    assert_eq!(bind("(0 - param0) / param2 + 3", &e), Ok(0));
-    assert_eq!(
-        bind("(0 - param1) / 4 + 2", &e),
-        Ok(0),
-        "-10 / 4 truncates to -2"
-    );
+    assert_eq!(bind("(0-param0)/param2+3", &e), Ok(0));
+    assert_eq!(bind("(0-param1)/4+2", &e), Ok(0), "-10 / 4 truncates to -2");
     // ceil_div(-10, 4) == -2 and never -1; ceil_div(10, 4) == 3; exact quotient unchanged
-    assert_eq!(bind("ceil_div(0 - param1, 4) + 2", &e), Ok(0));
-    assert_eq!(bind("ceil_div(param1, 4)", &e), Ok(3));
-    assert_eq!(bind("ceil_div(8, 4)", &e), Ok(2));
+    assert_eq!(bind("ceil_div(0-param1,4)+2", &e), Ok(0));
+    assert_eq!(bind("ceil_div(param1,4)", &e), Ok(3));
+    assert_eq!(bind("ceil_div(8,4)", &e), Ok(2));
     // CONTRACT-6.12-0007/-0008: a divisor that names a launch-scalar symbol declines at bind time ...
     let mut z = env(10);
     z.set_scalar("param0", 0).set_scalar("param2", -2);
-    assert_eq!(bind("5 / param0", &z), Err(BindDecline::DivisionByZero));
+    assert_eq!(bind("5/param0", &z), Err(BindDecline::DivisionByZero));
     assert_eq!(
-        bind("ceil_div(5, param0)", &z),
+        bind("ceil_div(5,param0)", &z),
         Err(BindDecline::CeilDivDivisor(0))
     );
     assert_eq!(
-        bind("ceil_div(5, param2)", &z),
+        bind("ceil_div(5,param2)", &z),
         Err(BindDecline::CeilDivDivisor(-2))
     );
     // ... a constant divisor (no symbol) is a build-time fault (KISS#800)
-    for bad in [
-        "5 / 0",
-        "n / 0",
-        "ceil_div(8, 0)",
-        "ceil_div(5, 0 - 2)",
-        "n / (3 - 3)",
-    ] {
+    for bad in ["5/0", "n/0", "ceil_div(8,0)", "ceil_div(5,0-2)", "n/(3-3)"] {
         let r = Expr::parse(bad);
         assert!(
             matches!(r, Err(ParseError::ConstantDivisor(_))),
@@ -229,7 +207,7 @@ fn division_semantics_are_pinned() {
     }
     // ceil_div is the true ceiling, not the truncating (a + b - 1) / b
     assert_eq!(
-        bind("ceil_div(0 - 1, 4) + 1", &e),
+        bind("ceil_div(0-1,4)+1", &e),
         Ok(1),
         "ceil(-1/4) is 0, not -1"
     );
@@ -239,11 +217,11 @@ fn division_semantics_are_pinned() {
 #[test]
 fn grammar_precedence_and_subscripts() {
     let e = env(6);
-    assert_eq!(bind("2 + 3 * 4", &e), Ok(14));
-    assert_eq!(bind("(2 + 3) * 4", &e), Ok(20));
-    assert_eq!(bind("20 - 5 - 3", &e), Ok(12), "left-associative");
-    assert_eq!(bind("100 / 5 / 2", &e), Ok(10), "left-associative");
-    assert_eq!(bind("extents0[0] * extents0[1]", &e), Ok(12));
+    assert_eq!(bind("2+3*4", &e), Ok(14));
+    assert_eq!(bind("(2+3)*4", &e), Ok(20));
+    assert_eq!(bind("20-5-3", &e), Ok(12), "left-associative");
+    assert_eq!(bind("100/5/2", &e), Ok(10), "left-associative");
+    assert_eq!(bind("extents0[0]*extents0[1]", &e), Ok(12));
     let r = bind("extents0[2]", &e);
     assert_eq!(
         r,
@@ -261,8 +239,8 @@ fn grammar_precedence_and_subscripts() {
 fn a_declared_rank_makes_an_out_of_bounds_subscript_a_build_time_fault() {
     for (text, symbol, index) in [
         ("extents0[2]", "extents0", 2),
-        ("n + strides1[5]", "strides1", 5),
-        ("ceil_div(extents0[0], idx_extents0[3])", "idx_extents0", 3),
+        ("n+strides1[5]", "strides1", 5),
+        ("ceil_div(extents0[0],idx_extents0[3])", "idx_extents0", 3),
     ] {
         let err = Expr::parse_with_rank(text, 2).unwrap_err();
         assert_eq!(
@@ -277,7 +255,7 @@ fn a_declared_rank_makes_an_out_of_bounds_subscript_a_build_time_fault() {
         assert_eq!(err.code(), "build_time");
     }
     // in range, the same text parses and binds
-    let e = Expr::parse_with_rank("extents0[1] * 2", 2).unwrap();
+    let e = Expr::parse_with_rank("extents0[1]*2", 2).unwrap();
     assert_eq!(e.bind(&env(1), None), Ok(8));
     // rank 0 declares no axis at all: every subscript is out of bounds
     assert!(matches!(

@@ -14,7 +14,7 @@
 //! ```
 //! use fireline_contract::{BindDecline, Environment, Expr};
 //!
-//! let expr = Expr::parse("ceil_div(n, 4) * 4")?;
+//! let expr = Expr::parse("ceil_div(n,4)*4")?;
 //! let mut env = Environment::new();
 //! env.set_scalar("n", 10);
 //! assert_eq!(expr.bind(&env, None), Ok(12));
@@ -42,6 +42,7 @@ pub mod op_resolve;
 pub mod read;
 pub mod residue;
 pub mod values;
+pub mod wire;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
@@ -295,7 +296,7 @@ enum Node {
     CeilDiv(Box<Node>, Box<Node>),
 }
 
-/// A parsed Dispatch expression (6.6-0006): symbols, non-negative decimal literals, `+ - * /`, `ceil_div(a, b)`, parentheses and `sym[k]`.
+/// A parsed Dispatch expression (6.6-0006): symbols, non-negative decimal literals, `+ - * /`, `ceil_div(a,b)`, parentheses and `sym[k]`.
 /// There is no unary minus. `*` and `/` bind tighter than `+` and `-`; equal precedence is left-associative.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Expr {
@@ -353,14 +354,9 @@ struct Parser<'a> {
 }
 
 impl Parser<'_> {
-    fn ws(&mut self) {
-        while self.s.get(self.at).is_some_and(u8::is_ascii_whitespace) {
-            self.at += 1;
-        }
-    }
-
+    /// The next byte. An expression carries **no whitespace** (6.6-0006, contract 6): `n+1` is the one spelling, and a space is an
+    /// unexpected character, so a document's bytes stay exact (6.6-0009).
     fn peek(&mut self) -> Option<u8> {
-        self.ws();
         self.s.get(self.at).copied()
     }
 
@@ -430,6 +426,10 @@ impl Parser<'_> {
                     self.at += 1;
                 }
                 let text = std::str::from_utf8(&self.s[start..self.at]).unwrap_or_default();
+                // 6.6-0006 and 6.11-0001: a literal is canonical decimal, `7`, never `007`.
+                if text.len() > 1 && text.starts_with('0') {
+                    return Err(ParseError::Literal(text.to_owned()));
+                }
                 text.parse::<i64>()
                     .map(Node::Lit)
                     .map_err(|_| ParseError::Literal(text.to_owned()))
@@ -478,13 +478,15 @@ impl Parser<'_> {
         match (kind, subscripted) {
             (Kind::Scalar, false) => Ok(Node::Scalar(name)),
             (Kind::Array, true) => {
-                self.ws();
                 let start = self.at;
                 while self.s.get(self.at).is_some_and(u8::is_ascii_digit) {
                     self.at += 1;
                 }
                 let text = std::str::from_utf8(&self.s[start..self.at]).unwrap_or_default();
-                // 6.6-0006: `k` is a non-negative decimal integer literal.
+                // 6.6-0006: `k` is a non-negative decimal integer literal, canonical (6.11-0001).
+                if text.len() > 1 && text.starts_with('0') {
+                    return Err(ParseError::Literal(text.to_owned()));
+                }
                 let k = text
                     .parse::<usize>()
                     .map_err(|_| self.err("expected a non-negative integer subscript"))?;

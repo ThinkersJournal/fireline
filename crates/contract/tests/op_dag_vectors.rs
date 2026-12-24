@@ -35,7 +35,7 @@ fn every_kiss_op_dag_vector_is_decided_as_kiss_decided_it() {
             panic!("bad row {line:?}")
         };
         let bytes = unhex(hex);
-        let doc = parse_document(&bytes, &[4]).unwrap_or_else(|e| panic!("{name}: framing {e:?}"));
+        let doc = parse_document(&bytes, &[7]).unwrap_or_else(|e| panic!("{name}: framing {e:?}"));
         let contract = parse_contract(&doc).unwrap_or_else(|e| panic!("{name}: fields {e:?}"));
         let got = check_semantics(&contract, &ops, &dtypes);
         match kind {

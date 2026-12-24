@@ -183,6 +183,39 @@ const SEMANTICS: &[Entry] = &[
     ("op_dag", false),
     ("human_annotation", true),
 ];
+/// Semantics at contract version 7: `lift_residue` after `op_dag` and before `human_annotation` (6.4-0001, 6.4-0012). Whether it is
+/// present is tied to `semantics_kind` (`declared-op-tag` carries it, every other kind does not), checked in [`parse_contract`].
+const SEMANTICS_V7: &[Entry] = &[
+    ("semantics_kind", false),
+    ("op_dag", false),
+    ("lift_residue", true),
+    ("human_annotation", true),
+];
+/// Interface at contract version 6: `output_extents` pinned last, after `output_layouts` (6.5-0021).
+const INTERFACE_V6: &[Entry] = &[
+    ("entry_point", false),
+    ("rank", false),
+    ("positional_signature", false),
+    ("launch_scalars", false),
+    ("count_unit", false),
+    ("in_place", false),
+    ("alignment_bytes", false),
+    ("output_layouts", true),
+    ("output_extents", true),
+];
+/// Guarantees at contract version 6: `accumulation_k` pinned last, after `entry_exit_visibility` (6.8-0015).
+const GUARANTEES_V6: &[Entry] = &[
+    ("reference_function", false),
+    ("per_backend_ulp_tiers", false),
+    ("determinism_class", false),
+    ("math_fidelity", false),
+    ("accumulation_type", false),
+    ("bit_stability", false),
+    ("audited_status", false),
+    ("cost_provenance", false),
+    ("entry_exit_visibility", true),
+    ("accumulation_k", true),
+];
 const INTERFACE: &[Entry] = &[
     ("entry_point", false),
     ("rank", false),
@@ -340,21 +373,50 @@ pub fn parse_contract<'a>(doc: &Document<'a>) -> Result<Contract<'a>, FieldError
     for (i, bytes) in doc.sections.iter().enumerate() {
         sections[i] = lines(i + 1, bytes)?;
     }
-    // Version 4 and version 5 each have their own field schemas; a field of one is an unexpected field in the other. A version above 5
-    // is held to the version-5 schemas (the caller's `supported_versions` decides what reaches here).
-    let v5 = doc.contract_version >= 5;
+    // Versions 4, 5, 6 and 7 each have their own field schemas; a field of a later one is an unexpected field in an earlier one. A version
+    // above 7 is held to the version-7 schemas (the caller's `supported_versions` decides what reaches here).
+    let (v5, v6, v7) = (
+        doc.contract_version >= 5,
+        doc.contract_version >= 6,
+        doc.contract_version >= 7,
+    );
     let schemas: [&[Entry]; 7] = [
         IDENTITY,
-        SEMANTICS,
-        INTERFACE,
+        if v7 { SEMANTICS_V7 } else { SEMANTICS },
+        if v6 { INTERFACE_V6 } else { INTERFACE },
         &[],
         if v5 { CAPABILITIES_V5 } else { CAPABILITIES },
-        if v5 { GUARANTEES_V5 } else { GUARANTEES },
+        if v6 {
+            GUARANTEES_V6
+        } else if v5 {
+            GUARANTEES_V5
+        } else {
+            GUARANTEES
+        },
         PROVENANCE,
     ];
     for (i, schema) in schemas.iter().enumerate() {
         if i != 3 {
             check(i + 1, &sections[i], schema)?;
+        }
+    }
+    // 6.4-0012: `lift_residue` is carried by exactly the `declared-op-tag` Semantics, and by no other kind.
+    if v7 {
+        let carries = sections[1].iter().any(|f| f.key == "lift_residue");
+        let declared = sections[1]
+            .first()
+            .is_some_and(|f| f.value == "declared-op-tag");
+        if declared && !carries {
+            return Err(FieldError::MissingField {
+                section: 2,
+                key: "lift_residue",
+            });
+        }
+        if carries && !declared {
+            return Err(FieldError::UnexpectedField {
+                section: 2,
+                key: "lift_residue".to_owned(),
+            });
         }
     }
     // 6.6-0001: the five geometry fields in order, or the sole sentinel line, and nothing else.

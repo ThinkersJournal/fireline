@@ -247,21 +247,21 @@ fn dispatch_fields_are_expressions_over_the_contracts_vocabulary() {
             check_dispatch(c, &Context::of_interface(2, &sig))
         })
     };
-    assert_eq!(check(&geometry("ceil_div(n, 256)")), Ok(()));
+    assert_eq!(check(&geometry("ceil_div(n,256)")), Ok(()));
     assert_eq!(
-        check(&geometry("ceil_div(n, 256) + off0")),
+        check(&geometry("ceil_div(n,256)+off0")),
         Err(ValueError::DispatchExpression {
             key: "count_to_grid".into(),
             error: ParseError::UnknownSymbol("off0".into())
         })
     );
     assert!(matches!(
-        check(&geometry("n +")),
+        check(&geometry("n+")),
         Err(ValueError::DispatchExpression { .. })
     ));
     assert!(
         matches!(
-            check(&geometry("ceil_div(n, 0)")),
+            check(&geometry("ceil_div(n,0)")),
             Err(ValueError::DispatchExpression { .. })
         ),
         "a constant zero divisor is a build-time fault"
