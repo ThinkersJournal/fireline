@@ -6,7 +6,7 @@ State 2026-12-23: main f766aad (0.31.0 stamped by pm-assist: #117, fireline-cont
 
 **Gaps left by #117 (asks, not work):** no contract-bundle reader here (envelope revision_base, bundle frame errors); output_extents element count vs outputs needs a caller-supplied count (wire::parse_output_extents); the 6.4-0011 declared-extents vs shape-rule check is not implemented (no shape-rule table; ask kiss/pm-kernels whether a row is wanted); lift_residue read only. Vendored data: KISS main 3056886 (0.40.0).
 
-**Next:** no unblocked row except those asks. Other rows wait on a named item: KISS#887/889/891/892/893/895 read the issues (the 0.40.0 merge may have closed them; confirm and update ROADMAP rows); 6.7-0006 KISS#125; 16 Consume rows, fireline-provider, dlpack publish held (CireSnave); dlpack V3/V8/V9/V12 wait on a clause or Fuel's word. Next synth take needs an unpopped-vocab minor above 0.157.1 (a take is BREAKING; fragment first). Held: drop v1/contract 4 once no provider emits them.
+**Next:** no unblocked row except those asks. Other rows wait on a named item: KISS#887/889/891/892/893/895 read the issues (the 0.40.0 merge may have closed them; confirm and update ROADMAP rows); 6.7-0006 KISS#125; 16 Consume rows, fireline-provider, dlpack publish held (CireSnave); dlpack V3/V8/V9/V12 wait on a clause or Fuel's word. Next synth take needs an unpopped-vocab minor above 0.166.9 (a take is BREAKING; fragment first). Held: drop v1/contract 4 once no provider emits them.
 
 **Private records** (never copy numbers or readings into this repo, a PR, commit or comment; board 635 A): C:/Projects/patent-records/fireline/, start at WATCH.md.
 
