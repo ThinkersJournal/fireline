@@ -22,34 +22,34 @@ checksum = "00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826"
 
 [[package]]
 name = "fireline"
-version = "0.31.0"
+version = "0.32.0"
 
 [[package]]
 name = "fireline-announce"
-version = "0.31.0"
+version = "0.32.0"
 
 [[package]]
 name = "fireline-classify"
-version = "0.31.0"
+version = "0.32.0"
 
 [[package]]
 name = "fireline-contract"
-version = "0.31.0"
+version = "0.32.0"
 
 [[package]]
 name = "fireline-dlpack"
-version = "0.31.0"
+version = "0.32.0"
 dependencies = [
  "thiserror",
 ]
 
 [[package]]
 name = "fireline-grammar"
-version = "0.31.0"
+version = "0.32.0"
 
 [[package]]
 name = "fireline-synth"
-version = "0.31.0"
+version = "0.32.0"
 dependencies = [
  "fireline-grammar",
  "unpopped-vocab",
@@ -57,7 +57,7 @@ dependencies = [
 
 [[package]]
 name = "fireline-tilde-lint"
-version = "0.31.0"
+version = "0.32.0"
 dependencies = [
  "toml",
 ]
@@ -169,18 +169,18 @@ dependencies = [
 
 [[package]]
 name = "thiserror"
-version = "2.0.21"
+version = "2.0.24"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "09e52cb86a36cede5cb101bf8908837b3e4c6e5e59fe7fd85c23fb56200d189e"
+checksum = "c21300cb2a837045128c2d4c73955e9e85128ad08d789c1b41c24ee1b116d8d6"
 dependencies = [
  "thiserror-impl",
 ]
 
 [[package]]
 name = "thiserror-impl"
-version = "2.0.21"
+version = "2.0.24"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fe5197923287db20a58125f0bc85c062f7f2c892de97b18c356f9efb14b28524"
+checksum = "a34eeede7ab47a68da2c8682932c532f95f05d48040854615b1abea0beb3f2a1"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -234,9 +234,9 @@ checksum = "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563"
 
 [[package]]
 name = "unpopped-vocab"
-version = "0.157.1"
+version = "0.166.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8d6b50a3e56ea03ec16342b53ec90db689fe117e91b1a8c137fd423309914667"
+checksum = "8e91c94972e9fdf16a795bb89b7ebefec12d58b28e102d4b9e77ebceeef590f1"
 dependencies = [
  "float8",
  "half",
