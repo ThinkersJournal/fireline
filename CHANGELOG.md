@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.33.0] — **BREAKING** fireline-synth now takes unpopped-vocab ~0.168.1
+
+fireline-synth depends on unpopped-vocab 0.168.1 (was 0.166.9), so the request types its Synthesizer trait exposes come from that release. Consumers must move their other unpopped-vocab users to 0.168 in the same step.
+
 ## [0.32.0] — **BREAKING** fireline-synth now takes unpopped-vocab ~0.166.9
 
 fireline-synth depends on unpopped-vocab 0.166.9 (was 0.157.1), so the request types its Synthesizer trait exposes come from that release. The other fireline crates are unchanged.
